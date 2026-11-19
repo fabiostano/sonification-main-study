@@ -1,0 +1,11 @@
+<input type="hidden" name="reference_plays" id="reference_plays" value="0">
+<input type="hidden" name="stimulus_plays" id="stimulus_plays" value="0">
+<input type="hidden" name="response_ms" id="response_ms" value="0">
+<p id="media-error" role="alert" hidden>Audio could not load. Please check your connection and reload before continuing.</p>
+<script>
+(()=>{const start=performance.now();
+for(const id of ['reference','stimulus']){const a=document.getElementById(id);if(!a)continue;
+a.addEventListener('play',()=>{document.getElementById(id+'_plays').value++;document.querySelectorAll('audio').forEach(b=>{if(b!==a)b.pause()})});
+a.addEventListener('error',()=>{document.getElementById('media-error').hidden=false;document.querySelector('[type=submit]').disabled=true});}
+document.querySelector('form').addEventListener('submit',()=>document.getElementById('response_ms').value=Math.round(performance.now()-start));})();
+</script>

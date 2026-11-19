@@ -1,0 +1,13 @@
+{{ extends 'global/Page.html' }}
+{{ block title }}{{ label }}{{ endblock }}
+{{ block content }}
+<p class="eyebrow">Block {{ t.block_order }} of {{ n_blocks }} · Comparison {{ t.sequence_position }} of {{ n_estimates }}</p>
+<progress max="100" value="{{ progress }}"></progress>
+{{ if demo }}<p class="notice">Demo session · provisional audio</p>{{ endif }}
+<p>{{ definition }}</p>
+<section><h2>Reference · 100</h2><audio id="reference" controls src="{{ static t.reference_audio }}"></audio></section>
+<section><h2>Comparison</h2><audio id="stimulus" controls src="{{ static t.audio }}"></audio></section>
+<p>What amount of <strong>{{ label }}</strong> does the comparison represent? Use proportions relative to 100.</p>
+{{ formfield 'magnitude_estimate' }}
+{{ include 'global/Telemetry.html' }}
+{{ next_button }}{{ endblock }}

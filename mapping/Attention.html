@@ -1,0 +1,7 @@
+{{ extends 'global/Page.html' }}
+{{ block title }}Listening check{{ endblock }}
+{{ block content }}
+<p>Take a short break if needed. Then listen to this spoken instruction and type the requested word.</p>
+<audio id="stimulus" controls src="{{ static t.audio }}"></audio>
+{{ formfield 'attention_answer' }}{{ include 'global/Telemetry.html' }}
+{{ next_button }}{{ endblock }}

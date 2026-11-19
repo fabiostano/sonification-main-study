@@ -1,0 +1,205 @@
+{
+  "version": "demo-2-five-level",
+  "status": "draft",
+  "base_id": "DEMO_harmonic_carrier",
+  "duration_s": 8,
+  "axes": {
+    "pitch": {
+      "reference_index": 2,
+      "unit": "Hz",
+      "parameter_definition": "Harmonic fundamental frequency",
+      "levels": [
+        {
+          "stimulus_id": "pitch_0",
+          "physical_value": 155.8535464343432,
+          "audio": "audio/pitch_0.wav",
+          "sha256": "23b577748da7644e4aa2b3cf05f7e8eba4f823ee3b07aa0a0b72590aa14f35c6"
+        },
+        {
+          "stimulus_id": "pitch_2",
+          "physical_value": 185.1695985186432,
+          "audio": "audio/pitch_2.wav",
+          "sha256": "a33a70d09447f550e75601da6a4edf31df2aefc65fdc02b022f3a237ef6a3872"
+        },
+        {
+          "stimulus_id": "pitch_4",
+          "physical_value": 220.0,
+          "audio": "audio/reference.wav",
+          "sha256": "dd0a245f8cc7cdae6ebbcb5bfc7bfa1035d72b85c85b8b90d42d23c1643d982f"
+        },
+        {
+          "stimulus_id": "pitch_6",
+          "physical_value": 261.38200000000006,
+          "audio": "audio/pitch_6.wav",
+          "sha256": "3c041e24971cb20aa8a2b42476a760b9e503fad76818e0e69cdab9527892a647"
+        },
+        {
+          "stimulus_id": "pitch_8",
+          "physical_value": 310.5479542000001,
+          "audio": "audio/pitch_8.wav",
+          "sha256": "bd685f47fe4c2e33328d9a30a8214483ac64d24b25f7fd23412b7a7b735245bc"
+        }
+      ]
+    },
+    "brightness": {
+      "reference_index": 2,
+      "unit": "ratio",
+      "parameter_definition": "Adjacent harmonic amplitude ratio; higher means more upper-harmonic energy",
+      "levels": [
+        {
+          "stimulus_id": "brightness_0",
+          "physical_value": 0.1354197264001515,
+          "audio": "audio/brightness_0.wav",
+          "sha256": "257797215cb9807385d816d66d02028b0995cb5f93352386b361ef19775aed4d"
+        },
+        {
+          "stimulus_id": "brightness_2",
+          "physical_value": 0.20155872077398548,
+          "audio": "audio/brightness_2.wav",
+          "sha256": "44e5ff7018a38adecf8b3cfb569beb540fa4e3126da7abfb7cd5aad8bcc9409e"
+        },
+        {
+          "stimulus_id": "brightness_4",
+          "physical_value": 0.3,
+          "audio": "audio/reference.wav",
+          "sha256": "dd0a245f8cc7cdae6ebbcb5bfc7bfa1035d72b85c85b8b90d42d23c1643d982f"
+        },
+        {
+          "stimulus_id": "brightness_6",
+          "physical_value": 0.44652,
+          "audio": "audio/brightness_6.wav",
+          "sha256": "00088b5391828fb4ca200669fe8bc4815c2ef7fad5622e644d27407b7f4e48ee"
+        },
+        {
+          "stimulus_id": "brightness_8",
+          "physical_value": 0.6646003679999999,
+          "audio": "audio/brightness_8.wav",
+          "sha256": "2e50673ae3d1cb78304253a8cb386f75b9bf75450867563f1ef75e6d1619a2f3"
+        }
+      ]
+    },
+    "roughness": {
+      "reference_index": 2,
+      "unit": "ratio",
+      "parameter_definition": "70 Hz amplitude modulation depth",
+      "levels": [
+        {
+          "stimulus_id": "roughness_0",
+          "physical_value": 0.073728,
+          "audio": "audio/roughness_0.wav",
+          "sha256": "92ad22ec6c7c4dbf5a56b298144ec1a623eb0dab88f3f9850b27c6613d3aef2e"
+        },
+        {
+          "stimulus_id": "roughness_2",
+          "physical_value": 0.1152,
+          "audio": "audio/roughness_2.wav",
+          "sha256": "696564dc0d14d08d5550f80b9e4b22bf97a9a4efcfa0d680be2ae1ddc9245149"
+        },
+        {
+          "stimulus_id": "roughness_4",
+          "physical_value": 0.18,
+          "audio": "audio/reference.wav",
+          "sha256": "dd0a245f8cc7cdae6ebbcb5bfc7bfa1035d72b85c85b8b90d42d23c1643d982f"
+        },
+        {
+          "stimulus_id": "roughness_6",
+          "physical_value": 0.28125,
+          "audio": "audio/roughness_6.wav",
+          "sha256": "daf89778e181eb9b9399d82b5c6c0cc75c670d4a4054a19bf91924e44d052c8e"
+        },
+        {
+          "stimulus_id": "roughness_8",
+          "physical_value": 0.439453125,
+          "audio": "audio/roughness_8.wav",
+          "sha256": "00f461ea6e9e715763358d9ba2359742adb6a5e784927c62091b5c85a519505e"
+        }
+      ]
+    },
+    "noisiness": {
+      "reference_index": 2,
+      "unit": "ratio",
+      "parameter_definition": "Added noise RMS divided by modulated tonal RMS",
+      "levels": [
+        {
+          "stimulus_id": "noisiness_0",
+          "physical_value": 0.02100766779874654,
+          "audio": "audio/noisiness_0.wav",
+          "sha256": "b27de3b74d1cefb5638525e0cb3134b3c21d7e69738c6671ca092d9058432ac7"
+        },
+        {
+          "stimulus_id": "noisiness_2",
+          "physical_value": 0.03550295857988165,
+          "audio": "audio/noisiness_2.wav",
+          "sha256": "7a0f204350a5d64a0551e027609d3eddad2ed29524a5b79b1d376e49fc63d72d"
+        },
+        {
+          "stimulus_id": "noisiness_4",
+          "physical_value": 0.06,
+          "audio": "audio/reference.wav",
+          "sha256": "dd0a245f8cc7cdae6ebbcb5bfc7bfa1035d72b85c85b8b90d42d23c1643d982f"
+        },
+        {
+          "stimulus_id": "noisiness_6",
+          "physical_value": 0.1014,
+          "audio": "audio/noisiness_6.wav",
+          "sha256": "2b16f4ec13b107e023d50dd8c8563d22e3bf05cd411c53e05facf202fae005bd"
+        },
+        {
+          "stimulus_id": "noisiness_8",
+          "physical_value": 0.17136600000000002,
+          "audio": "audio/noisiness_8.wav",
+          "sha256": "032f3ffeaf2a151eae1c855743c5141ed22dc6e9096354de55c93e111007efe0"
+        }
+      ]
+    },
+    "pulse_frequency": {
+      "reference_index": 2,
+      "unit": "Hz",
+      "parameter_definition": "Slow amplitude modulation rate at depth 0.25",
+      "levels": [
+        {
+          "stimulus_id": "pulse_frequency_0",
+          "physical_value": 0.8737949891972945,
+          "audio": "audio/pulse_frequency_0.wav",
+          "sha256": "c4d2a2433e96c98b0f596f42f46c220c703e8eb092817b54fc5ca06bfadd3498"
+        },
+        {
+          "stimulus_id": "pulse_frequency_2",
+          "physical_value": 1.3219644391565868,
+          "audio": "audio/pulse_frequency_2.wav",
+          "sha256": "473411ce95a8bb310693c7161f0f866c5cff96aec28a28deb88eddb2749959b9"
+        },
+        {
+          "stimulus_id": "pulse_frequency_4",
+          "physical_value": 2.0,
+          "audio": "audio/reference.wav",
+          "sha256": "dd0a245f8cc7cdae6ebbcb5bfc7bfa1035d72b85c85b8b90d42d23c1643d982f"
+        },
+        {
+          "stimulus_id": "pulse_frequency_6",
+          "physical_value": 3.0258,
+          "audio": "audio/pulse_frequency_6.wav",
+          "sha256": "54f9fe82aa167766e65822f566d96d02c9b3887113b70ca2de5f868ebae05e9e"
+        },
+        {
+          "stimulus_id": "pulse_frequency_8",
+          "physical_value": 4.57773282,
+          "audio": "audio/pulse_frequency_8.wav",
+          "sha256": "3cd87707cc7a13203cb5bf8352cbbe6f70be0e3fbddf50c747431e2b80edb417"
+        }
+      ]
+    }
+  },
+  "attention_checks": [
+    {
+      "audio": "audio/check_1.wav",
+      "answer": "river",
+      "sha256": "773bc5c7c8e34f6d49acb1f2486ecbe22cc9243f39118d71a53f0fc0e007a33f"
+    },
+    {
+      "audio": "audio/check_2.wav",
+      "answer": "garden",
+      "sha256": "894629db4daedae44e10c09efd76cfdb49f1b25c30f2a7afb320cf05e7d536c7"
+    }
+  ]
+}

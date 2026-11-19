@@ -1,0 +1,8 @@
+{{ extends 'global/Page.html' }}
+{{ block title }}{{ label }}{{ endblock }}
+{{ block content }}
+<p class="eyebrow">Block {{ t.block_order }} of {{ n_blocks }}</p><p>{{ definition }}</p>
+<p>Imagine that these sounds communicate a person's <strong>{{ label }}</strong> during work. The reference represents a value of <strong>100</strong>.</p>
+<audio controls src="{{ static t.reference_audio }}"></audio>
+<p>Estimate this quantity for each comparison. The sounds need not change your own mental state.</p>
+{{ next_button }}{{ endblock }}
