@@ -1,1 +1,23 @@
 :root{color-scheme:light}body{background:#f3f5f6;color:#18343c;font-family:system-ui,sans-serif}.otree-body{max-width:800px;background:white;padding:42px;margin:32px auto;border-radius:16px}h1{font-size:2rem}h2{font-size:1.1rem}p{line-height:1.65}section{border:1px solid #dbe4e5;border-radius:10px;padding:18px;margin:18px 0}audio{width:100%;max-width:620px}.eyebrow{color:#527078}.notice{background:#fff1cd;padding:14px;border-left:4px solid #b57c0d}progress{width:100%;accent-color:#147c7c}input,select,textarea{max-width:100%}.btn-primary{background:#146d73;border-color:#146d73}@media(max-width:600px){.otree-body{padding:20px;margin:0;border-radius:0}}
+.comparison-prompt{font-size:1rem;line-height:1.5;margin:1.25rem 0 1rem;text-align:center}
+.comparison-prompt p{margin:0 0 .65rem}
+.otree-body:has(.comparison-grid) :is(.otree-title,.eyebrow),.comparison-next{text-align:center}
+.comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,6vw,3.4rem);margin:1.5rem 0 2rem}
+.comparison-card{min-width:0}
+.audio-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;width:100%;aspect-ratio:1.55;min-height:7rem;padding:.8rem .4rem;border:1.5px solid #4a5662;border-radius:clamp(.9rem,4vw,2rem);background:#719de2;color:#090c11;font:inherit;font-weight:700;font-size:clamp(.8rem,2.7vw,1rem);line-height:1.2;text-transform:uppercase;cursor:pointer;text-align:center}
+.audio-button:hover{background:#7ba7ed}
+.audio-button[aria-pressed=true]{border-color:#114fd6;box-shadow:0 0 0 2px #1b62ee,0 0 19px 4px #2b76ff80}
+.audio-button:focus-visible{outline:2px solid #161f33;outline-offset:6px}
+.audio-button .play-icon,.audio-button .sound-icon{width:auto;height:clamp(2.4rem,9vw,3.8rem);flex-shrink:0}
+.audio-button .sound-icon,.audio-button[aria-pressed=true] .play-icon{display:none}
+.audio-button[aria-pressed=true] .sound-icon{display:block}
+.comparison-value,.reference-value{margin-top:.75rem;min-height:3rem}
+.reference-value,.comparison-value ._formfield{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.45rem}
+.reference-caption,.comparison-value label{padding:0;margin:0;font-weight:400;font-style:italic;font-size:1rem;line-height:1.2;color:#49525c}
+.reference-value strong{display:grid;place-items:center;height:2.375rem;font-size:1.8rem;line-height:1;font-variant-numeric:tabular-nums}
+.comparison-value label{order:1}
+.comparison-value .controls{width:7rem;max-width:100%}
+.comparison-value input{width:100%;height:2.375rem;border:1px solid #59616b;border-radius:2px;background:#fff;font-size:1.25rem;text-align:center;font-variant-numeric:tabular-nums}
+.comparison-value ._formfield{margin-bottom:0!important}
+.comparison-value .form-control-errors{width:100%;order:2}
+.audio-button-single{max-width:18rem;margin:1rem 0 1.25rem}

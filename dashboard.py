@@ -18,11 +18,11 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=='/':
             self.send(200,Path(__file__).with_name('dashboard.html').read_bytes(),'text/html; charset=utf-8')
         elif self.path=='/example':
-            path=Path(__file__).parent/'outputs'/'mock-trials.csv'
+            path=Path(__file__).parent/'outputs'/'mock-reference-check-trials.csv'
             if path.is_file():
                 self.send(200,path.read_bytes(),'text/csv; charset=utf-8')
             else:
-                self.send(404,b'{"error":"Run mock_data.py to generate the example first."}')
+                self.send(404,b'{"error":"Run mock_data.py to generate the paired-state example first."}')
         else:
             self.send(404,b'{"error":"Not found"}')
 
@@ -44,6 +44,6 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--port',type=int,default=8765);args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--port',type=int,default=8767);args=p.parse_args()
     print(f'Analysis dashboard: http://127.0.0.1:{args.port}',flush=True)
     ThreadingHTTPServer(('127.0.0.1',args.port),Handler).serve_forever()

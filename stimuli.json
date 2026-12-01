@@ -1,5 +1,5 @@
 {
-  "version": "demo-2-five-level",
+  "version": "demo-3-five-level-en",
   "status": "draft",
   "base_id": "DEMO_harmonic_carrier",
   "duration_s": 8,
@@ -192,14 +192,14 @@
   },
   "attention_checks": [
     {
-      "audio": "audio/check_1.wav",
+      "audio": "audio/check-en-zira-1.wav",
       "answer": "river",
-      "sha256": "773bc5c7c8e34f6d49acb1f2486ecbe22cc9243f39118d71a53f0fc0e007a33f"
+      "sha256": "6d2946dc4939d25815dfb47f0e800f0eb6c5b8ff4fb4048dbdf246185b795639"
     },
     {
-      "audio": "audio/check_2.wav",
+      "audio": "audio/check-en-zira-2.wav",
       "answer": "garden",
-      "sha256": "894629db4daedae44e10c09efd76cfdb49f1b25c30f2a7afb320cf05e7d536c7"
+      "sha256": "f4fbc5c006a53d390b1aa994a92747dd668c41255c0ebda45eab275d33c3fbce"
     }
   ]
 }

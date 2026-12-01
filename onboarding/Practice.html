@@ -1,7 +1,13 @@
 {{ extends 'global/Page.html' }}
-{{ block title }}Estimate proportions{{ endblock }}
+{{ block title }}How the comparisons work{{ endblock }}
 {{ block content }}
-<p>Throughout this study, the sounds represent <strong>{{ label }}</strong>. {{ definition }}</p>
-<p>You will complete five blocks with four comparisons each (20 estimates). The reference always represents <strong>100</strong>. If another sound seems to represent twice as much {{ label }}, enter <strong>200</strong>; one quarter as much, enter <strong>25</strong>. Enter 100 if it seems equal.</p>
-<p>Any positive number is allowed, including decimals, with no upper limit. Judge the quantity communicated by the sound. You can replay the reference and comparison as often as you need. Some separate spoken clips ask you to type a word.</p>
+<p>You will judge <strong>{{ label }}</strong> first. {{ definition }}</p>
+<p>Then you will judge <strong>{{ second_label }}</strong>. {{ second_definition }}</p>
+<ol>
+  <li>Listen to the Reference, then to the Comparison. Each page tells you which state to judge. You can replay either sound.</li>
+  <li>Enter your estimate of how much of that state the Comparison seems to communicate.</li>
+</ol>
+<p><strong>The Reference always has the value 100.</strong> This is the starting point for your judgment.</p>
+<p>Enter <strong>below 100</strong> if the Comparison represents less of the state, <strong>100</strong> if it represents the same amount, or <strong>above 100</strong> if it represents more. For example, half as much is 50 and twice as much is 200.</p>
+<p>Use any positive number that matches your perception. Decimals are allowed, with no upper limit. Separate spoken clips ask you to type a word.</p>
 {{ formfields }}{{ next_button }}{{ endblock }}

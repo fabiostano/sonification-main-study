@@ -1,0 +1,161 @@
+{
+  "version": "resonant-body-demo-20261124T161558706487Z-43af82d5-en",
+  "status": "draft",
+  "base_id": "drone-resonant-cce309409909c646321daeb947b05be1588a390ef45c079e968d2f24c6c78cf3",
+  "duration_s": 12.0,
+  "source_endpoint_csv_sha256": "d9d3191f1cccdb493718d290dfff97527c8290be1cf1c16b6f2d801d5ca4f19f",
+  "axes": {
+    "pitch": {
+      "reference_index": 1,
+      "unit": "Hz",
+      "parameter_definition": "Fundamental frequency",
+      "levels": [
+        {
+          "stimulus_id": "resonant_pitch_1",
+          "audio": "audio/resonant-demo/c5f58cbaf43c80430abbdb2a.mp3",
+          "sha256": "c5f58cbaf43c80430abbdb2a414ad55b1598517692a6b00e5143beff061a4b76",
+          "source_wav_sha256": "c4d4d9bb100f9ee9f402c5cf21977516e618153e571368ddee7a1ad81490b45f",
+          "physical_value": 165.0
+        },
+        {
+          "stimulus_id": "resonant_reference_3",
+          "audio": "audio/resonant-demo/e07794e52402dd443e67bc1f.mp3",
+          "sha256": "e07794e52402dd443e67bc1ff1a916cc9327b89e5119a52f2e54a0e767977353",
+          "source_wav_sha256": "2ebc2c10edc51f3ce4f104e18b791024867fa32e035a9bb647544682c622004e",
+          "physical_value": 220.0
+        },
+        {
+          "stimulus_id": "resonant_pitch_5",
+          "audio": "audio/resonant-demo/b2b04ebdcd3ec6a82b670a86.mp3",
+          "sha256": "b2b04ebdcd3ec6a82b670a86c45e52327afba95ed97ba1084881b75177a33ce2",
+          "source_wav_sha256": "ed7431b3503362b51a1b29f68a3c866ac3c46d141fa44cbcfed94844b98804e0",
+          "physical_value": 294.0
+        }
+      ]
+    },
+    "brightness": {
+      "reference_index": 1,
+      "unit": "ratio",
+      "parameter_definition": "Amplitude multiplier one octave above the brightness pivot",
+      "levels": [
+        {
+          "stimulus_id": "resonant_brightness_1",
+          "audio": "audio/resonant-demo/b691dce8769690c1a613d629.mp3",
+          "sha256": "b691dce8769690c1a613d6295642ac5880bd63e8d73c52acbaae56d35c35d9f1",
+          "source_wav_sha256": "8f20f6df7c7385cdddc9fcac4f2355a524f99ed8a3693a002228aa881d6a51b0",
+          "physical_value": 0.5011872336272722
+        },
+        {
+          "stimulus_id": "resonant_reference_3",
+          "audio": "audio/resonant-demo/e07794e52402dd443e67bc1f.mp3",
+          "sha256": "e07794e52402dd443e67bc1ff1a916cc9327b89e5119a52f2e54a0e767977353",
+          "source_wav_sha256": "2ebc2c10edc51f3ce4f104e18b791024867fa32e035a9bb647544682c622004e",
+          "physical_value": 1.0
+        },
+        {
+          "stimulus_id": "resonant_brightness_5",
+          "audio": "audio/resonant-demo/9f527d37bca31aa719ef1592.mp3",
+          "sha256": "9f527d37bca31aa719ef1592bf8c546cc610bca97b6baa44b9b3ae3496bcac9d",
+          "source_wav_sha256": "cb32b62e7379265f16721e970666b19055d6a8d8c72ba4f20e891c16956d57e1",
+          "physical_value": 1.9952623149688795
+        }
+      ]
+    },
+    "roughness": {
+      "reference_index": 1,
+      "unit": "ratio",
+      "parameter_definition": "Effective fast amplitude modulation depth",
+      "levels": [
+        {
+          "stimulus_id": "resonant_roughness_1",
+          "audio": "audio/resonant-demo/fd78e26982dc03438439473c.mp3",
+          "sha256": "fd78e26982dc03438439473c0979652ce74cae7e2c8d5494d584663919760987",
+          "source_wav_sha256": "4bd9bc72a754306e9f160c5855272e993049be08cd0bfaf9467ebae67949dc15",
+          "physical_value": 0.0
+        },
+        {
+          "stimulus_id": "resonant_reference_3",
+          "audio": "audio/resonant-demo/e07794e52402dd443e67bc1f.mp3",
+          "sha256": "e07794e52402dd443e67bc1ff1a916cc9327b89e5119a52f2e54a0e767977353",
+          "source_wav_sha256": "2ebc2c10edc51f3ce4f104e18b791024867fa32e035a9bb647544682c622004e",
+          "physical_value": 0.2
+        },
+        {
+          "stimulus_id": "resonant_roughness_5",
+          "audio": "audio/resonant-demo/8028c035faba960920a71993.mp3",
+          "sha256": "8028c035faba960920a71993cf373069f3ad10244d9ccf7d1faec89d0e328f3d",
+          "source_wav_sha256": "6878c8ce8e9bf136e64e3b339bf463a9c84a2dcd275b42e87611f0179a79ce05",
+          "physical_value": 0.7
+        }
+      ]
+    },
+    "noisiness": {
+      "reference_index": 1,
+      "unit": "ratio",
+      "parameter_definition": "Added noise RMS divided by tonal RMS",
+      "levels": [
+        {
+          "stimulus_id": "resonant_noisiness_1",
+          "audio": "audio/resonant-demo/c848d4024f264dc4860aae15.mp3",
+          "sha256": "c848d4024f264dc4860aae15b6b7a98333cdfbb16da0438ebbbc573a7d7c3809",
+          "source_wav_sha256": "80488c210f3892453c10b3212301e38cd7015d3718eb908216c1b9c3ddde9983",
+          "physical_value": 0.0
+        },
+        {
+          "stimulus_id": "resonant_reference_3",
+          "audio": "audio/resonant-demo/e07794e52402dd443e67bc1f.mp3",
+          "sha256": "e07794e52402dd443e67bc1ff1a916cc9327b89e5119a52f2e54a0e767977353",
+          "source_wav_sha256": "2ebc2c10edc51f3ce4f104e18b791024867fa32e035a9bb647544682c622004e",
+          "physical_value": 0.06309573444801875
+        },
+        {
+          "stimulus_id": "resonant_noisiness_5",
+          "audio": "audio/resonant-demo/21aee7582608a8de041b3fd0.mp3",
+          "sha256": "21aee7582608a8de041b3fd0bb62f748eecf3c5664f7a3e97902f1b49a4745d8",
+          "source_wav_sha256": "20e81a006bfd5367dbf8f4c8ec4fc7b20d2dc5b3269013e01e6465f22132909f",
+          "physical_value": 0.25118864315096157
+        }
+      ]
+    },
+    "pulse_frequency": {
+      "reference_index": 1,
+      "unit": "Hz",
+      "parameter_definition": "Slow amplitude modulation frequency at fixed depth 0.25",
+      "levels": [
+        {
+          "stimulus_id": "resonant_pulsation_1",
+          "audio": "audio/resonant-demo/5089e1f18e6a4ce5ac7470b3.mp3",
+          "sha256": "5089e1f18e6a4ce5ac7470b307c2986815c6cd73ca898a984e85557845140f2a",
+          "source_wav_sha256": "19684f97219309a0bde362c7d6c17cdee8509a87def6fd80cc2b68aee4b739ad",
+          "physical_value": 0.5
+        },
+        {
+          "stimulus_id": "resonant_reference_3",
+          "audio": "audio/resonant-demo/e07794e52402dd443e67bc1f.mp3",
+          "sha256": "e07794e52402dd443e67bc1ff1a916cc9327b89e5119a52f2e54a0e767977353",
+          "source_wav_sha256": "2ebc2c10edc51f3ce4f104e18b791024867fa32e035a9bb647544682c622004e",
+          "physical_value": 2.0
+        },
+        {
+          "stimulus_id": "resonant_pulsation_5",
+          "audio": "audio/resonant-demo/cfa9895b91fbef950ef7dfe0.mp3",
+          "sha256": "cfa9895b91fbef950ef7dfe0aa0bda7024d3771547210cc7ff001dd5557d46fd",
+          "source_wav_sha256": "f8467933614d0f4da2c226a6c32be4c4e390b411356d3d48e4af9a4835c918f5",
+          "physical_value": 5.0
+        }
+      ]
+    }
+  },
+  "attention_checks": [
+    {
+      "audio": "audio/check-en-zira-1.wav",
+      "answer": "river",
+      "sha256": "6d2946dc4939d25815dfb47f0e800f0eb6c5b8ff4fb4048dbdf246185b795639"
+    },
+    {
+      "audio": "audio/check-en-zira-2.wav",
+      "answer": "garden",
+      "sha256": "f4fbc5c006a53d390b1aa994a92747dd668c41255c0ebda45eab275d33c3fbce"
+    }
+  ]
+}

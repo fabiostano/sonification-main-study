@@ -1,7 +1,9 @@
 import json
 import math
+import random
+from os import environ
 from otree.api import *
-from design import N_ROUNDS, N_BLOCKS, N_ESTIMATES, DIMENSIONS, CSV_FIELDS, load_manifest, digest, schedule
+from design import N_ROUNDS, N_COMPARISONS, DIMENSIONS, CSV_FIELDS, canonical_pair, load_manifest, digest, schedule
 
 
 class C(BaseConstants):
@@ -20,7 +22,7 @@ class Group(BaseGroup):
 
 class Player(BasePlayer):
     trial_json = models.LongStringField()
-    magnitude_estimate = models.FloatField(label='What value does this sound represent?')
+    magnitude_estimate = models.FloatField(label='Your estimate')
     attention_answer = models.StringField(label='Enter the word requested in the audio')
     attention_pass = models.BooleanField()
     trial_completed = models.BooleanField(initial=False)
@@ -42,14 +44,15 @@ def response_ms_error_message(player, value):
 def creating_session(subsession):
     session = subsession.session
     if subsession.round_number == 1:
-        manifest = load_manifest(production=not session.config.get('demo', False))
-        state = session.config.get('cognitive_state')
-        if state not in DIMENSIONS:
-            raise ValueError('Choose a session with a valid cognitive_state treatment.')
+        demo = session.config.get('demo', False)
+        manifest = load_manifest(path=environ.get('MAPPING_DEMO_MANIFEST') if demo else None,
+                                 production=not demo)
+        pair = canonical_pair(session.config.get('cognitive_states'))
+        offset = random.SystemRandom().randrange(2)
         session.manifest = manifest
         session.manifest_hash = digest(manifest)
         for p in subsession.get_players():
-            p.participant.schedule = schedule(manifest, p.participant.id_in_session - 1, cognitive_state=state)
+            p.participant.schedule = schedule(manifest, p.participant.id_in_session - 1 + offset, cognitive_states=pair)
             for t in p.participant.schedule:
                 t.update(base_id=manifest['base_id'], manifest_version=manifest['version'],
                          manifest_hash=session.manifest_hash, is_mock=False,
@@ -65,18 +68,9 @@ def trial(player):
 
 def context(player):
     t = trial(player)
-    label, definition = DIMENSIONS.get(t.get('dimension'), ('Attention check', ''))
-    return dict(t=t, label=label, definition=definition, progress=round(100*(player.round_number-1)/N_ROUNDS),
-                demo=player.session.config.get('demo', False), n_blocks=N_BLOCKS, n_estimates=N_ESTIMATES)
-
-
-class BlockIntro(Page):
-    @staticmethod
-    def is_displayed(player):
-        t = trial(player)
-        return t['kind'] == 'estimate' and t['sequence_position'] == 1
-
-    vars_for_template = staticmethod(context)
+    label = DIMENSIONS[t['dimension']][0]
+    return dict(t=t, label=label, progress=round(100*(player.round_number-1)/N_ROUNDS),
+                demo=player.session.config.get('demo', False), n_comparisons=N_COMPARISONS)
 
 
 class Estimate(Page):
@@ -86,10 +80,13 @@ class Estimate(Page):
 
     @staticmethod
     def is_displayed(player):
-        return trial(player)['kind'] == 'estimate'
+        return trial(player)['kind'] in ('estimate', 'reference_check')
 
     @staticmethod
     def before_next_page(player, timeout_happened):
+        t = trial(player)
+        if t['kind'] == 'reference_check':
+            player.attention_pass = player.magnitude_estimate == t['expected']
         player.trial_completed = True
 
 
@@ -127,4 +124,4 @@ def custom_export(players):
         yield [t.get(key, '') for key in CSV_FIELDS]
 
 
-page_sequence = [BlockIntro, Estimate, Attention]
+page_sequence = [Estimate, Attention]

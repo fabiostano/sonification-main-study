@@ -9,8 +9,7 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 import numpy as np
-from scipy.special import stdtr, stdtrit
-from design import DESIGN_VERSION, DIMENSIONS, ACOUSTICS, N_ESTIMATES
+from design import DESIGN_VERSION, DIMENSIONS, ACOUSTICS, ENDPOINTS, N_ESTIMATES, STATE_PAIRS
 
 
 def truth(value):
@@ -54,32 +53,30 @@ def read_csv(text):
 
 
 def fit(points, reference_x):
-    x = np.log([p[0] / reference_x for p in points])
-    y = np.log([p[1] / 100 for p in points])
-    n = len(x)
-    if n < 3 or np.ptp(x) == 0:
-        raise ValueError('At least three distinct physical levels are needed.')
-    critical = float(stdtrit(n - 2, .975))
-    rcrit = math.sqrt(critical**2 / (critical**2 + n - 2))
-    if np.ptp(y) < 1e-14:
-        slope, intercept, r, p = 0., float(y.mean()), 0., 1.
-    else:
-        dx, dy = x - x.mean(), y - y.mean()
-        slope = float(np.dot(dx, dy) / np.dot(dx, dx))
-        intercept = float(y.mean() - slope*x.mean())
-        r = float(np.clip(np.dot(dx,dy) / math.sqrt(float(np.dot(dx,dx)*np.dot(dy,dy))), -1, 1))
-        p = 0. if abs(r) >= 1 else float(2*stdtr(n-2, -abs(r)*math.sqrt((n-2)/(1-r*r))))
+    ordered = sorted(points)
+    y = np.log([p[1] for p in ordered]) - math.log(100)
+    n = len(ordered)
+    if n < 2 or ordered[-1][0] == ordered[0][0]:
+        raise ValueError('At least two distinct physical levels are needed.')
+    contrast = float(y[-1] - y[0])
+    result = dict(n=n, log_high_low=contrast,
+                  polarity='positive' if contrast > 0 else 'negative' if contrast < 0 else 'none')
+    if ordered[0][0] == 0:
+        return dict(**result, m=None, log_b=None, b=None, reference_prediction=None)
+    x = np.log([p[0] for p in ordered]) - math.log(reference_x)
+    dx, dy = x - x.mean(), y - y.mean()
+    slope = float(np.dot(dx, dy) / np.dot(dx, dx))
+    intercept = float(y.mean() - slope*x.mean())
     log_b = math.log(100) + intercept - slope * math.log(reference_x)
-    return dict(n=n, m=slope, log_b=log_b, b=math.exp(log_b) if abs(log_b)<700 else None,
-                r=r, p=p, r_critical=rcrit, reference_prediction=100*math.exp(intercept) if abs(intercept)<700 else None,
-                polarity='positive' if r>rcrit else 'negative' if r < -rcrit else 'none')
+    return dict(**result, m=slope, log_b=log_b, b=math.exp(log_b) if abs(log_b)<700 else None,
+                reference_prediction=100*math.exp(intercept) if abs(intercept)<700 else None)
 
 
 def analyze(rows, include_reference=False, require_attention=True):
     if not rows:
         raise ValueError('No trial records found.')
     if any(r.get('design_version') != DESIGN_VERSION for r in rows):
-        raise ValueError('This dashboard requires five-level between-state exports. Keep older-design data separate.')
+        raise ValueError('This dashboard requires paired-state endpoint exports. Keep older-design data separate.')
     cohorts = {(str(r.get('manifest_hash','')), truth(r.get('is_mock')), truth(r.get('is_demo'))) for r in rows}
     if len(cohorts) != 1 or not next(iter(cohorts))[0]:
         raise ValueError('Analyze one manifest and one data type at a time. Mixed real/mock/demo records are not pooled.')
@@ -101,18 +98,46 @@ def analyze(rows, include_reference=False, require_attention=True):
         participants[(r['session_code'], r['participant_code'])].append(r)
     individual, exclusions, mapping_rows, assigned = [], [], defaultdict(list), defaultdict(set)
     mapping_metadata = {}
+    pair_lookup = {'__'.join(pair): pair for pair in STATE_PAIRS}
+    pair_counts, state_counts = Counter(), Counter()
+    reference_checks = []
     for pid, records in participants.items():
-        states = {r.get('cognitive_state') for r in records}
-        if len(states) != 1 or next(iter(states)) not in DIMENSIONS:
-            raise ValueError('Each participant must have exactly one valid cognitive-state treatment.')
-        state = next(iter(states))
-        if any(r.get('dimension') != state for r in records):
-            raise ValueError('Trial dimension differs from the assigned cognitive state.')
+        pairs = {r.get('state_pair') for r in records}
+        if len(pairs) != 1 or next(iter(pairs)) not in pair_lookup:
+            raise ValueError('Each participant must have one valid cognitive-state pair.')
+        pair_id = next(iter(pairs))
+        pair = pair_lookup[pair_id]
+        state_order = {(str(r.get('state_order')), r.get('cognitive_state')) for r in records}
+        valid_orders = [{('1', a), ('2', b)} for a, b in (pair, pair[::-1])]
+        if not any(state_order <= order for order in valid_orders):
+            raise ValueError('Trial states or presentation order differ from the assigned pair.')
+        if any(r.get('dimension') != r.get('cognitive_state') for r in records):
+            raise ValueError('Trial dimension differs from the trial’s cognitive state.')
+        pair_counts[pair_id] += 1
+        state_counts.update(pair)
         checks = [r for r in records if r.get('kind') == 'attention']
         attention_ok = len(checks)==2 and all(truth(r.get('trial_completed')) and truth(r.get('attention_pass')) for r in checks)
+        reference_ok = {}
+        for state in pair:
+            repeats = [r for r in records if r.get('kind') == 'reference_check' and r['cognitive_state'] == state]
+            if len(repeats) > 1:
+                raise ValueError('Each state can have only one reference repeat.')
+            response = None
+            if repeats and truth(repeats[0].get('trial_completed')):
+                try:
+                    value = float(repeats[0].get('magnitude_estimate'))
+                    if math.isfinite(value) and value > 0:
+                        response = value
+                except (ValueError, TypeError):
+                    pass
+            reference_ok[state] = response == 100
+            reference_checks.append(dict(session=pid[0], participant=pid[1], state=state,
+                                         response=response, error=None if response is None else response - 100,
+                                         outcome='missing' if response is None else 'pass' if reference_ok[state] else 'fail'))
         grouped = defaultdict(list)
         for r in records:
             if r.get('kind') == 'estimate':
+                state = r['cognitive_state']
                 if r.get('acoustic') not in ACOUSTICS or r.get('mapping_id') != f"{state}__{r.get('acoustic')}":
                     raise ValueError('Invalid acoustic characteristic or mapping identity.')
                 grouped[r['mapping_id']].append(r)
@@ -124,19 +149,23 @@ def analyze(rows, include_reference=False, require_attention=True):
         for mapping_id, trials in grouped.items():
             reason = None
             if require_attention and not attention_ok:
-                reason = 'attention failed or incomplete'
+                reason = 'spoken attention failed or incomplete'
+            elif require_attention and not reference_ok[trials[0]['cognitive_state']]:
+                reason = 'state reference check failed or incomplete'
             elif len(trials)!=N_ESTIMATES or not all(truth(r.get('trial_completed')) for r in trials):
-                reason = 'mapping incomplete (four completed estimates required)'
+                reason = 'mapping incomplete (two completed endpoints required)'
             try:
                 points = [(float(r['physical_value']), float(r['magnitude_estimate'])) for r in trials]
                 refs = {float(r['reference_x']) for r in trials}
-                if len(refs)!=1 or any(not math.isfinite(v) or v<=0 for v in refs) or any(not math.isfinite(v) or v<=0 for point in points for v in point):
-                    reason = reason or 'nonpositive, nonfinite or inconsistent values'
+                if (len(refs)!=1 or any(not math.isfinite(v) or v<=0 for v in refs)
+                        or any(not math.isfinite(x) or x<0 or not math.isfinite(y) or y<=0 for x,y in points)):
+                    reason = reason or 'invalid physical values or nonpositive/nonfinite responses'
                 if len({x for x,y in points}) != N_ESTIMATES:
                     reason = reason or 'duplicate or missing physical levels'
                 reference_x = next(iter(refs))
-                if reference_x in {x for x,y in points}:
-                    reason = reason or 'assigned reference incorrectly included as an estimate'
+                levels = {int(r['level_index']): float(r['physical_value']) for r in trials}
+                if set(levels) != set(ENDPOINTS) or not levels[ENDPOINTS[0]] < reference_x < levels[ENDPOINTS[1]]:
+                    reason = reason or 'invalid low/reference/high ordering'
             except (KeyError, ValueError, TypeError, StopIteration):
                 reason = reason or 'invalid numeric metadata/response'
             if reason:
@@ -144,7 +173,7 @@ def analyze(rows, include_reference=False, require_attention=True):
                 continue
             fit_points = points + ([(reference_x,100)] if include_reference else [])
             fitted = fit(fit_points, reference_x)
-            entry = dict(session=pid[0], participant=pid[1], mapping_id=mapping_id,
+            entry = dict(session=pid[0], participant=pid[1], state_pair=pair_id, mapping_id=mapping_id,
                          reference_x=reference_x, points=points, **fitted)
             individual.append(entry)
             mapping_rows[mapping_id].append(entry)
@@ -157,7 +186,9 @@ def analyze(rows, include_reference=False, require_attention=True):
         polarized = counts['positive']+counts['negative']
         majority = 'tie' if counts['positive']==counts['negative'] else ('positive' if counts['positive']>counts['negative'] else 'negative')
         groups = {}
-        for polarity in ['positive','negative']:
+        if entries and len({(e['reference_x'], tuple(sorted(x for x, _ in e['points']))) for e in entries}) != 1:
+            raise ValueError('Stimulus levels or reference differ between participants within a mapping.')
+        for polarity in ['positive','negative','none']:
             members = [e for e in entries if e['polarity']==polarity]
             if not members:
                 continue
@@ -175,25 +206,26 @@ def analyze(rows, include_reference=False, require_attention=True):
         prop = polarized/n if n else None
         unanimity_all = max(counts['positive'],counts['negative'])/n if n else None
         unanimity_pol = max(counts['positive'],counts['negative'])/polarized if polarized else None
-        majority_fit = abs(groups[majority]['r']) if majority in groups else None
-        conditional = bool(unanimity_pol is not None and unanimity_pol>.7 and majority_fit is not None and majority_fit>.8)
+        slopes = [e['m'] for e in entries if e['m'] is not None]
         summaries.append(dict(mapping_id=mapping_id, **mapping_metadata[mapping_id], N_assigned=len(assigned[mapping_id]), N=n,
             N_excluded=len(assigned[mapping_id])-n, N_positive=counts['positive'], N_negative=counts['negative'], N_none=counts['none'],
             polarity_proportion=prop, unanimity_all=unanimity_all, unanimity_pol=unanimity_pol,
-            majority=majority, aggregate_abs_r=majority_fit,
-            effectiveness_1=conditional and prop is not None and prop>.6, effectiveness_2=conditional, groups=groups))
+            majority=majority, median_slope=float(np.median(slopes)) if slopes else None, groups=groups))
     cohort = next(iter(cohorts))
     return dict(data_type='MOCK' if cohort[1] else 'DEMO' if cohort[2] else 'REAL', manifest_hash=cohort[0],
         design_version=DESIGN_VERSION,
-        state_counts={state:sum(records[0].get('cognitive_state') == state for records in participants.values()) for state in DIMENSIONS},
+        state_counts={state:state_counts[state] for state in DIMENSIONS},
+        pair_counts={pair:pair_counts[pair] for pair in pair_lookup},
         participants=len(participants), trials=len(unique), duplicates_removed=duplicate_count,
         include_reference=include_reference, require_attention=require_attention, individual=individual,
-        exclusions=exclusions, mappings=summaries,
-        notes=['Default: four observed responses per mapping; assigned reference excluded.',
-               'One cognitive-state treatment per participant; all five acoustic characteristics within participant.',
-               'Four responses require |r| > .95 for significant polarity. Nonsignificance does not establish absence of interpretation.',
-               'Two-tailed Pearson alpha=.05, df=n-2; no multiple-testing correction (exploratory).',
-               'Effectiveness uses majority-polarity aggregate; ties fail. Thresholds are exploratory.',
+        exclusions=exclusions, mappings=summaries, reference_checks=reference_checks,
+        notes=['Two observed endpoints per mapping. The assigned reference is used only in the optional sensitivity fit.',
+               'Two cognitive states per participant; all five acoustic characteristics for each.',
+               'Direction is descriptive: the sign of the high-versus-low response contrast.',
+               'Two observations give no residual degrees of freedom for an individual fit.',
+               'A zero physical endpoint supports direction and response contrast but has no log-log slope.',
+               'Default quality filters require both spoken checks and a rating of exactly 100 on the reference repeat for the relevant state.',
+               'Reference repeats are reported separately from the low/high estimates.',
                'N uses complete, quality-eligible participant mappings; N_assigned and exclusions reported separately.',
                'Client playback starts and response times are descriptive, not proof of listening.'])
 
@@ -205,6 +237,7 @@ def write_outputs(result, directory):
     for filename, records in [('individual-fits.csv', [{k:v for k,v in r.items() if k!='points'} for r in result['individual']]),
                               ('mapping-summary.csv', [{k:v for k,v in r.items() if k!='groups'} for r in result['mappings']]),
                               ('exclusions.csv', result['exclusions']),
+                              ('reference-checks.csv', result['reference_checks']),
                               ('group-fits.csv', [dict(mapping_id=m['mapping_id'], group=g, **{k:v for k,v in values.items() if k!='points'}) for m in result['mappings'] for g,values in m['groups'].items()])]:
         with (directory/filename).open('w',newline='',encoding='utf-8') as f:
             if records:

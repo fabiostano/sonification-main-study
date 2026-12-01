@@ -1,7 +1,12 @@
 {{ extends 'global/Page.html' }}
+{{ block styles }}<link rel="stylesheet" href="{{ static 'study.css' }}?v=playback-3">{{ endblock }}
 {{ block title }}Listening check{{ endblock }}
 {{ block content }}
 <p>Take a short break if needed. Then listen to this spoken instruction and type the requested word.</p>
-<audio id="stimulus" controls src="{{ static t.audio }}"></audio>
+<button type="button" class="audio-button audio-button-single" data-audio="stimulus" aria-label="Play Instruction" aria-pressed="false">
+  {{ include 'global/PlaybackIcons.html' }}
+  <span>Instruction</span>
+</button>
+<audio id="stimulus" preload="metadata" src="{{ static t.audio }}"></audio>
 {{ formfield 'attention_answer' }}{{ include 'global/Telemetry.html' }}
 {{ next_button }}{{ endblock }}

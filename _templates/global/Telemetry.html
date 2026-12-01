@@ -3,9 +3,40 @@
 <input type="hidden" name="response_ms" id="response_ms" value="0">
 <p id="media-error" role="alert" hidden>Audio could not load. Please check your connection and reload before continuing.</p>
 <script>
-(()=>{const start=performance.now();
-for(const id of ['reference','stimulus']){const a=document.getElementById(id);if(!a)continue;
-a.addEventListener('play',()=>{document.getElementById(id+'_plays').value++;document.querySelectorAll('audio').forEach(b=>{if(b!==a)b.pause()})});
-a.addEventListener('error',()=>{document.getElementById('media-error').hidden=false;document.querySelector('[type=submit]').disabled=true});}
-document.querySelector('form').addEventListener('submit',()=>document.getElementById('response_ms').value=Math.round(performance.now()-start));})();
+(() => {
+  const start = performance.now();
+  const showMediaError = () => {
+    document.getElementById('media-error').hidden = false;
+    document.querySelector('[type=submit]').disabled = true;
+  };
+  const players = [...document.querySelectorAll('audio[id]')];
+  for (const audio of players) {
+    const button = document.querySelector(`[data-audio="${audio.id}"]`);
+    const name = button?.lastElementChild.textContent;
+    const setPlaying = active => {
+      if (!button) return;
+      button.setAttribute('aria-pressed', String(active));
+      button.setAttribute('aria-label', (active ? 'Pause ' : 'Play ') + name);
+    };
+    button?.addEventListener('click', async () => {
+      if (!audio.paused) return audio.pause();
+      for (const other of players) if (other !== audio) other.pause();
+      try { await audio.play(); }
+      catch (error) { if (error.name !== 'AbortError') showMediaError(); }
+    });
+    audio.addEventListener('play', () => {
+      document.getElementById(audio.id + '_plays').value++;
+      for (const other of players) if (other !== audio) other.pause();
+    });
+    audio.addEventListener('playing', () => setPlaying(true));
+    for (const event of ['pause', 'ended', 'waiting', 'error']) {
+      audio.addEventListener(event, () => setPlaying(false));
+    }
+    audio.addEventListener('error', showMediaError);
+    if (audio.error) showMediaError();
+  }
+  document.querySelector('form').addEventListener('submit', () => {
+    document.getElementById('response_ms').value = Math.round(performance.now() - start);
+  });
+})();
 </script>

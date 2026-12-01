@@ -1,13 +1,31 @@
 {{ extends 'global/Page.html' }}
+{{ block styles }}<link rel="stylesheet" href="{{ static 'study.css' }}?v=playback-4">{{ endblock }}
 {{ block title }}{{ label }}{{ endblock }}
 {{ block content }}
-<p class="eyebrow">Block {{ t.block_order }} of {{ n_blocks }} · Comparison {{ t.sequence_position }} of {{ n_estimates }}</p>
-<progress max="100" value="{{ progress }}"></progress>
+<p class="eyebrow">State {{ t.state_order }} of 2 · Comparison {{ t.comparison_number }} of {{ n_comparisons }}</p>
+<progress max="100" value="{{ progress }}" aria-label="Study progress"></progress>
 {{ if demo }}<p class="notice">Demo session · provisional audio</p>{{ endif }}
-<p>{{ definition }}</p>
-<section><h2>Reference · 100</h2><audio id="reference" controls src="{{ static t.reference_audio }}"></audio></section>
-<section><h2>Comparison</h2><audio id="stimulus" controls src="{{ static t.audio }}"></audio></section>
-<p>What amount of <strong>{{ label }}</strong> does the comparison represent? Use proportions relative to 100.</p>
-{{ formfield 'magnitude_estimate' }}
+<div class="comparison-prompt">
+  <p>What amount of <strong>{{ label }}</strong> does the comparison represent?</p>
+  <p>Use proportions relative to 100.</p>
+</div>
+<div class="comparison-grid">
+  <div class="comparison-card">
+    <button type="button" class="audio-button" data-audio="reference" aria-label="Play Reference" aria-pressed="false">
+      {{ include 'global/PlaybackIcons.html' }}
+      <span>Reference</span>
+    </button>
+    <audio id="reference" preload="metadata" src="{{ static t.reference_audio }}"></audio>
+    <div class="reference-value"><strong>100</strong><span class="reference-caption">{{ label }}</span></div>
+  </div>
+  <div class="comparison-card">
+    <button type="button" class="audio-button" data-audio="stimulus" aria-label="Play Comparison" aria-pressed="false">
+      {{ include 'global/PlaybackIcons.html' }}
+      <span>Comparison</span>
+    </button>
+    <audio id="stimulus" preload="metadata" src="{{ static t.audio }}"></audio>
+    <div class="comparison-value">{{ formfield 'magnitude_estimate' label=label }}</div>
+  </div>
+</div>
 {{ include 'global/Telemetry.html' }}
-{{ next_button }}{{ endblock }}
+<div class="comparison-next">{{ next_button }}</div>{{ endblock }}

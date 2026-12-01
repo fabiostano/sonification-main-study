@@ -1,13 +1,15 @@
 from os import environ
-from design import DIMENSIONS
+from design import DIMENSIONS, STATE_PAIRS
+
+DEMO_AUDIO = environ.get('MAPPING_DEMO_AUDIO') == '1'
 
 SESSION_CONFIGS = [
-    dict(name=('mapping_demo' if state == 'focus' else f'mapping_demo_{state}') if demo else f'mapping_{state}',
-         display_name=f'{order}. {label} — {"DEMO audio" if demo else "collection"}',
-         num_demo_participants=2 if demo else 1,
-         app_sequence=['onboarding', 'mapping', 'debrief'], demo=demo, cognitive_state=state)
-    for demo in (True, False)
-    for order, (state, (label, _)) in enumerate(DIMENSIONS.items(), 1)
+    dict(name=f'mapping_{first}__{second}',
+         display_name=f'{order:02}. {DIMENSIONS[first][0]} + {DIMENSIONS[second][0]}',
+         num_demo_participants=2,
+         app_sequence=['onboarding', 'mapping', 'debrief'], demo=DEMO_AUDIO,
+         cognitive_states=[first, second])
+    for order, (first, second) in enumerate(STATE_PAIRS, 1)
 ]
 SESSION_CONFIG_DEFAULTS = dict(real_world_currency_per_point=0, participation_fee=0, doc='')
 PARTICIPANT_FIELDS = ['schedule', 'profile', 'finished']

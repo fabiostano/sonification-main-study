@@ -47,7 +47,7 @@ def main():
             f.writeframes(np.round(signal*32767).astype('<i2').tobytes())
         return dict(audio=f'audio/{name}.wav', sha256=hashlib.sha256(path.read_bytes()).hexdigest())
     reference = write('reference', baseline)
-    manifest = dict(version='demo-2-five-level', status='draft', base_id='DEMO_harmonic_carrier', duration_s=8, axes={}, attention_checks=[])
+    manifest = dict(version='demo-3-five-level-en', status='draft', base_id='DEMO_harmonic_carrier', duration_s=8, axes={}, attention_checks=[])
     for acoustic in ACOUSTICS:
         levels = []
         for i in range(N_LEVELS):
@@ -59,13 +59,17 @@ def main():
         manifest['axes'][acoustic] = dict(reference_index=REFERENCE_INDEX, unit=unit, parameter_definition=definition, levels=levels)
     # Separate spoken clips, never part of the manipulated experimental series.
     for i, answer in enumerate(['river', 'garden'], 1):
-        path = folder / f'check_{i}.wav'
+        path = folder / f'check-en-zira-{i}.wav'
         safe_path = str(path).replace("'", "''")
         command = ("$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName System.Speech; "
                    "$speaker = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+                   "$speaker.SelectVoice('Microsoft Zira Desktop'); "
+                   "if ($speaker.Voice.Culture.Name -ne 'en-US') { throw 'Install the US-English Zira voice' }; "
+                   "$speaker.Rate=-2; "
                    f"$speaker.SetOutputToWaveFile('{safe_path}'); "
                    f"$speaker.Speak('Please type the word {answer} in the answer box.'); $speaker.Dispose()")
-        subprocess.run(['powershell.exe', '-NoProfile', '-Command', command], check=True)
+        if not path.is_file():
+            subprocess.run(['powershell.exe', '-NoProfile', '-Command', command], check=True)
         if not path.is_file():
             raise RuntimeError('Spoken checks require Windows System.Speech, or supply recorded check WAVs.')
         manifest['attention_checks'].append(dict(audio=f'audio/check_{i}.wav', answer=answer,

@@ -1,5 +1,5 @@
 from otree.api import *
-from design import REFERENCE_INDEX, DIMENSIONS
+from design import DIMENSIONS
 
 
 class C(BaseConstants):
@@ -53,7 +53,8 @@ class Setup(Page):
 
     @staticmethod
     def vars_for_template(player):
-        return dict(audio=player.session.manifest['axes']['pitch']['levels'][REFERENCE_INDEX]['audio'])
+        axis = player.session.manifest['axes']['pitch']
+        return dict(audio=axis['levels'][axis['reference_index']]['audio'])
 
     @staticmethod
     def before_next_page(player, timeout_happened):
@@ -66,8 +67,11 @@ class Practice(Page):
 
     @staticmethod
     def vars_for_template(player):
-        label, definition = DIMENSIONS[player.session.config['cognitive_state']]
-        return dict(label=label, definition=definition)
+        estimates = [trial for trial in player.participant.schedule if trial['kind'] == 'estimate']
+        label, definition = DIMENSIONS[estimates[0]['dimension']]
+        second_label, second_definition = DIMENSIONS[estimates[-1]['dimension']]
+        return dict(label=label, definition=definition, second_label=second_label,
+                    second_definition=second_definition)
 
 
 page_sequence = [Consent, Setup, Practice]
