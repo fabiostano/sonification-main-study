@@ -3,7 +3,7 @@
 {{ block content }}
 <fieldset class="rating-question">
     <legend><strong>Thinking about the sounds you just heard, how clear was your sense or intuition of which sound changes would signal more or less {{ state_label }}?</strong></legend>
-    <div class="segmented-scale five-options">{{ formfield 'state_clarity' label='' }}</div>
+    <div class="segmented-scale">{{ formfield 'state_clarity' label='' }}</div>
     <div class="rating-anchors clarity-anchors"><span>Not at all clear</span><span>Moderately clear</span><span>Extremely clear</span></div>
 </fieldset>
 <div class="rating-question">
@@ -12,5 +12,13 @@
     {{ formfield 'state_sound_description' label='' }}
     {{ include 'global/PrivacyTextHint.html' }}
 </div>
+<h2>How would you describe {{ state_label }}?</h2>
+{{ for item in differentials }}
+<fieldset class="rating-question">
+    <legend><strong>{{ item.label }}</strong></legend>
+    <div class="segmented-scale">{{ formfield item.field label='' }}</div>
+    <div class="rating-anchors"><span>{{ item.low }}</span><span>{{ item.high }}</span></div>
+</fieldset>
+{{ endfor }}
 <div class="comparison-next">{{ next_button }}</div>
 {{ endblock }}

@@ -132,13 +132,22 @@ def schedule(manifest, participant_index, rng=None, cognitive_states=STATE_PAIRS
     return trials
 
 
+STATE_DIFFERENTIALS = (
+    ('state_valence', 'Valence', 'Unpleasant', 'Pleasant'),
+    ('state_activation', 'Activation', 'Mentally inactive', 'Mentally active'),
+    ('state_desirability', 'Desirability', 'Undesirable', 'Desirable'),
+    ('state_usefulness', 'Usefulness', 'Unhelpful', 'Helpful'),
+    ('state_controllability', 'Controllability', 'Difficult to control', 'Easy to control'),
+)
+STATE_FEEDBACK_FIELDS = ['state_clarity', 'state_sound_description', *(row[0] for row in STATE_DIFFERENTIALS)]
+
 EXPORT_FIELDS = ['trial_index', 'kind', 'block_order', 'sequence_position', 'comparison_number', 'mapping_id',
     'design_version', 'cognitive_state', 'state_pair', 'state_order', 'treatment_order', 'n_levels', 'n_estimates',
     'dimension', 'acoustic', 'base_id', 'stimulus_id', 'audio', 'physical_value', 'unit',
     'parameter_definition', 'level_index', 'reference_id', 'reference_audio', 'reference_x',
     'reference_value', 'magnitude_estimate', 'attention_pass', 'trial_completed', 'repeat_of_trial_index',
     'reference_plays', 'stimulus_plays', 'reference_listen_time_s', 'comparison_listen_time_s',
-    'response_ms', 'state_clarity', 'state_sound_description', 'manifest_version', 'manifest_hash',
+    'response_ms', *STATE_FEEDBACK_FIELDS, 'manifest_version', 'manifest_hash',
     'is_mock', 'is_demo']
 PROFILE_FIELDS = ['age', 'gender', 'musical_years', 'listening_device', 'browser_info',
                   'browser_audio_output', 'headphone_screen_answers', 'headphone_screen_correct_answers',

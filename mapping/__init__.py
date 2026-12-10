@@ -5,6 +5,7 @@ from os import environ
 from otree.api import *
 from onboarding import eligible
 from design import N_ROUNDS, N_COMPARISONS, DIMENSIONS, CSV_FIELDS, canonical_pair, load_manifest, digest, schedule
+from design import STATE_DIFFERENTIALS, STATE_FEEDBACK_FIELDS
 
 
 class C(BaseConstants):
@@ -21,6 +22,10 @@ class Group(BaseGroup):
     pass
 
 
+def state_rating():
+    return models.IntegerField(choices=list(range(1, 8)), widget=widgets.RadioSelectHorizontal)
+
+
 class Player(BasePlayer):
     trial_json = models.LongStringField()
     magnitude_estimate = models.FloatField(label='Your estimate')
@@ -32,8 +37,13 @@ class Player(BasePlayer):
     response_ms = models.FloatField(initial=0, min=0)
     reference_listen_time_s = models.FloatField(blank=True, min=0)
     comparison_listen_time_s = models.FloatField(blank=True, min=0)
-    state_clarity = models.IntegerField(choices=list(range(1, 6)), widget=widgets.RadioSelectHorizontal)
+    state_clarity = state_rating()
     state_sound_description = models.LongStringField(blank=True)
+    state_valence = state_rating()
+    state_activation = state_rating()
+    state_desirability = state_rating()
+    state_usefulness = state_rating()
+    state_controllability = state_rating()
 
 
 def magnitude_estimate_error_message(player, value):
@@ -121,7 +131,7 @@ class Attention(Page):
 
 class StateFeedback(Page):
     form_model = 'player'
-    form_fields = ['state_clarity', 'state_sound_description']
+    form_fields = STATE_FEEDBACK_FIELDS
 
     @staticmethod
     def is_displayed(player):
@@ -133,7 +143,9 @@ class StateFeedback(Page):
 
     @staticmethod
     def vars_for_template(player):
-        return dict(state_label=DIMENSIONS[trial(player)['dimension']][0])
+        return dict(state_label=DIMENSIONS[trial(player)['dimension']][0],
+                    differentials=[dict(field=field, label=label, low=low, high=high)
+                                   for field, label, low, high in STATE_DIFFERENTIALS])
 
     @staticmethod
     def before_next_page(player, timeout_happened):
@@ -168,7 +180,7 @@ def custom_export(players):
             manifest_hash=p.session.manifest_hash, is_mock=False, is_demo=p.session.config.get('demo', False))
         for key in ['magnitude_estimate', 'attention_pass', 'trial_completed', 'reference_plays', 'stimulus_plays',
                     'reference_listen_time_s', 'comparison_listen_time_s', 'response_ms',
-                    'state_clarity', 'state_sound_description']:
+                    *STATE_FEEDBACK_FIELDS]:
             t[key] = p.field_maybe_none(key)
         t.update(p.participant.profile or {})
         yield [t.get(key, '') for key in CSV_FIELDS]
