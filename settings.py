@@ -20,6 +20,7 @@ SESSION_CONFIGS.append(dict(
 SESSION_CONFIG_DEFAULTS = dict(real_world_currency_per_point=0, participation_fee=0, doc='',
                                prolific_completion_code=environ.get('MAPPING_PROLIFIC_COMPLETION_CODE', ''),
                                prolific_equipment_code=environ.get('MAPPING_PROLIFIC_EQUIPMENT_CODE', ''),
+                               prolific_incompatible_device_code=environ.get('MAPPING_PROLIFIC_INCOMPATIBLE_DEVICE_CODE', ''),
                                prolific_declined_code=environ.get('MAPPING_PROLIFIC_DECLINED_CODE', ''))
 PARTICIPANT_FIELDS = ['schedule', 'profile', 'finished', 'assigned_state_order']
 SESSION_FIELDS = ['manifest', 'manifest_hash']

@@ -3,6 +3,8 @@
 {{ block content }}
 {{ if participant.profile.screening_outcome == 'equipment_ineligible' }}
 <p>Headphones are required for this study. Since you do not have access to headphones right now, you cannot continue.</p>
+{{ elif participant.profile.screening_outcome == 'headphone_check_failed' }}
+<p>Your result on the headphone check did not meet the listening requirements for this study. Thank you for your time.</p>
 {{ else }}
 <p>You chose to leave the study.</p>
 {{ endif }}

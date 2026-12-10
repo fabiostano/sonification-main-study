@@ -58,4 +58,4 @@ The bot runner exercises all 15 pairs in isolated workspaces, using in-memory da
 
 The research brief used Walker (2002), DOI 10.1037/1076-898X.8.4.211, and Axon, Goldsmith & Creese (2018), DOI 10.21743/jaes.2018.0057, as methodological background.
 
-The equipment check requires headphones. The four-round stereo check stores the score and answer key without using the score for eligibility. A no-consent or no-headphones response ends the study locally. Configure the main study?s own Prolific completion paths before recruitment.
+The equipment check requires headphones. Participants need at least three correct answers in the four stereo loudness rounds. The Huggins Pitch round is scored independently. In Prolific, set a separate Incompatible device path and enter its code in `prolific_incompatible_device_code` (or set `MAPPING_PROLIFIC_INCOMPATIBLE_DEVICE_CODE` as a deployment default). Configure the regular completion, no-headphones, and no-consent codes separately.

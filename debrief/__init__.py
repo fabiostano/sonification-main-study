@@ -46,7 +46,11 @@ class ScreenOut(Page):
     @staticmethod
     def vars_for_template(player):
         outcome = player.participant.profile['screening_outcome']
-        field = 'prolific_equipment_code' if outcome == 'equipment_ineligible' else 'prolific_declined_code'
+        field = {
+            'equipment_ineligible': 'prolific_equipment_code',
+            'headphone_check_failed': 'prolific_incompatible_device_code',
+            'declined': 'prolific_declined_code',
+        }[outcome]
         return prolific_return(player, field)
 
 

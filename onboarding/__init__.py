@@ -5,7 +5,7 @@ from .headphone_screen import TRIAL_COUNT, correct_answers, huggins_order, trial
 
 def eligible(player):
     profile = player.participant.profile or {}
-    return profile.get('screening_outcome') not in ('declined', 'equipment_ineligible')
+    return profile.get('screening_outcome') not in ('declined', 'equipment_ineligible', 'headphone_check_failed')
 
 
 def volume_audio(player):
@@ -129,17 +129,21 @@ class HeadphoneScreen(Page):
     def before_next_page(player, timeout_happened):
         from mapping import assign_balanced_order
 
-        assign_balanced_order(player)
         expected = correct_answers(trial_order(player.participant))
         answers = player.headphone_screen_answers
         huggins_target = huggins_order(player.participant).index(2) + 1
+        score = sum(a == b for a, b in zip(answers, expected))
+        if score >= 3:
+            assign_balanced_order(player)
         player.participant.profile = dict(player.participant.profile, headphone_screen_answers=answers,
                                           headphone_screen_correct_answers=expected,
-                                          headphone_screen_score=sum(a == b for a, b in zip(answers, expected)),
+                                          headphone_screen_score=score,
                                           headphone_screen_trial_count=TRIAL_COUNT,
                                           huggins_pitch_answer=player.huggins_pitch_answer,
                                           huggins_pitch_target=huggins_target,
                                           huggins_pitch_correct=player.huggins_pitch_answer == huggins_target)
+        if score < 3:
+            player.participant.profile = dict(player.participant.profile, screening_outcome='headphone_check_failed')
 
 
 class Practice(Page):

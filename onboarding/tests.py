@@ -1,5 +1,6 @@
 from otree.api import Bot
 from . import Consent, EquipmentCorrection, Setup, HeadphoneScreen, Practice
+from .headphone_screen import correct_answers, trial_order
 
 
 class PlayerBot(Bot):
@@ -16,5 +17,9 @@ class PlayerBot(Bot):
                                             browser_audio_output='unavailable')
             if number == 4:
                 return
-        yield HeadphoneScreen, dict(headphone_screen_answers='1231', huggins_pitch_answer=2)
-        yield Practice, dict(practice=200)
+        expected = correct_answers(trial_order(self.player.participant))
+        score = {2: 3, 5: 0, 6: 1, 7: 2}.get(number, 4)
+        answers = expected[:score] + ''.join(str(int(answer) % 3 + 1) for answer in expected[score:])
+        yield HeadphoneScreen, dict(headphone_screen_answers=answers, huggins_pitch_answer=2)
+        if score >= 3:
+            yield Practice, dict(practice=200)
