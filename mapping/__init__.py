@@ -32,10 +32,7 @@ class Player(BasePlayer):
     response_ms = models.FloatField(initial=0, min=0)
     reference_listen_time_s = models.FloatField(blank=True, min=0)
     comparison_listen_time_s = models.FloatField(blank=True, min=0)
-    state_clarity = models.IntegerField(choices=[
-        [1, '1 — Not at all clear'], [2, '2 — Slightly clear'], [3, '3 — Moderately clear'],
-        [4, '4 — Very clear'], [5, '5 — Extremely clear'],
-    ], widget=widgets.RadioSelect)
+    state_clarity = models.IntegerField(choices=list(range(1, 6)), widget=widgets.RadioSelectHorizontal)
     state_sound_description = models.LongStringField(blank=True)
 
 
