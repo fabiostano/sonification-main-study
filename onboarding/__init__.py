@@ -127,6 +127,9 @@ class HeadphoneScreen(Page):
 
     @staticmethod
     def before_next_page(player, timeout_happened):
+        from mapping import assign_balanced_order
+
+        assign_balanced_order(player)
         expected = correct_answers(trial_order(player.participant))
         answers = player.headphone_screen_answers
         huggins_target = huggins_order(player.participant).index(2) + 1

@@ -8,8 +8,11 @@ class PlayerBot(Bot):
         if not eligible(self.player):
             return
         t=trial(self.player)
-        assert t['cognitive_state'] in self.session.config['cognitive_states']
-        assert t['state_pair'] == '__'.join(self.session.config['cognitive_states'])
+        if self.session.config.get('balanced'):
+            assert t['cognitive_state'] in self.player.participant.assigned_state_order
+        else:
+            assert t['cognitive_state'] in self.session.config['cognitive_states']
+            assert t['state_pair'] == '__'.join(self.session.config['cognitive_states'])
         assert t['n_levels'] == 3 and t['n_estimates'] == 2
         if t['kind']=='attention':
             yield Attention, dict(attention_answer=t['expected'],reference_plays=0,stimulus_plays=1,response_ms=9000)

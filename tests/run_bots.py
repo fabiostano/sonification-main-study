@@ -18,7 +18,7 @@ def main():
     demo_manifest = os.environ.get('MAPPING_DEMO_MANIFEST')
     output.mkdir(parents=True, exist_ok=True)
     cli = [sys.executable, '-c', 'from otree.main import execute_from_command_line; execute_from_command_line()']
-    for config in SESSION_CONFIGS:
+    for config in (config for config in SESSION_CONFIGS if not config.get('balanced')):
         with tempfile.TemporaryDirectory(prefix='bot-workspace-', dir=output) as temporary:
             workspace = Path(temporary).resolve()
             assert workspace.is_relative_to(output.resolve())

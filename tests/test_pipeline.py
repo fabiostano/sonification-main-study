@@ -48,9 +48,9 @@ class PipelineTests(unittest.TestCase):
 
     def test_cohort_configuration_order(self):
         self.assertEqual(list(DIMENSIONS),['focus','workload','mental_fatigue','relaxation','stress','drowsiness'])
-        self.assertEqual(len(SESSION_CONFIGS),15)
-        self.assertEqual([tuple(c['cognitive_states']) for c in SESSION_CONFIGS],list(STATE_PAIRS))
-        self.assertEqual(len({c['name'] for c in SESSION_CONFIGS}),15)
+        self.assertEqual(len(SESSION_CONFIGS),16)
+        self.assertEqual([tuple(c['cognitive_states']) for c in SESSION_CONFIGS if not c.get('balanced')],list(STATE_PAIRS))
+        self.assertEqual(len({c['name'] for c in SESSION_CONFIGS}),16)
         self.assertEqual(set(Counter(state for pair in STATE_PAIRS for state in pair).values()), {5})
         with self.assertRaises(ValueError):schedule(self.manifest,0,cognitive_states=('stress','stress'))
 

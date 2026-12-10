@@ -1,11 +1,15 @@
 import json
 import math
 import random
+import hashlib
+from collections import Counter
 from os import environ
 from otree.api import *
+from otree.database import db
+from sqlalchemy import func
 from onboarding import eligible
 from design import N_ROUNDS, N_COMPARISONS, DIMENSIONS, CSV_FIELDS, canonical_pair, load_manifest, digest, schedule
-from design import STATE_DIFFERENTIALS, STATE_FEEDBACK_FIELDS, state_key
+from design import STATE_DIFFERENTIALS, STATE_FEEDBACK_FIELDS, balanced_pairs, state_key
 
 
 class C(BaseConstants):
@@ -58,23 +62,72 @@ def response_ms_error_message(player, value):
 
 def creating_session(subsession):
     session = subsession.session
+    balanced = session.config.get('balanced', False)
     if subsession.round_number == 1:
         demo = session.config.get('demo', False)
         manifest = load_manifest(path=environ.get('MAPPING_DEMO_MANIFEST') if demo else None,
                                  production=not demo)
-        pair = canonical_pair(session.config.get('cognitive_states'))
-        offset = random.SystemRandom().randrange(2)
         session.manifest = manifest
         session.manifest_hash = digest(manifest)
+        if balanced:
+            balanced_pairs(session.config['balanced_state_pairs'])
+        else:
+            pair = canonical_pair(session.config.get('cognitive_states'))
+            offset = random.SystemRandom().randrange(2)
         for p in subsession.get_players():
-            p.participant.schedule = schedule(manifest, p.participant.id_in_session - 1 + offset, cognitive_states=pair)
-            for t in p.participant.schedule:
-                t.update(base_id=manifest['base_id'], manifest_version=manifest['version'],
-                         manifest_hash=session.manifest_hash, is_mock=False,
-                         is_demo=session.config.get('demo', False))
             p.participant.profile = {}
-    for p in subsession.get_players():
-        p.trial_json = json.dumps(p.participant.schedule[subsession.round_number - 1])
+            p.participant.schedule = [] if balanced else make_schedule(session, pair, p.participant.id_in_session - 1 + offset)
+    if not balanced:
+        for p in subsession.get_players():
+            p.trial_json = json.dumps(p.participant.schedule[subsession.round_number - 1])
+
+
+def make_schedule(session, pair, order_index):
+    manifest = session.manifest
+    trials = schedule(manifest, order_index, cognitive_states=pair)
+    for t in trials:
+        t.update(base_id=manifest['base_id'], manifest_version=manifest['version'],
+                 manifest_hash=session.manifest_hash, is_mock=False,
+                 is_demo=session.config.get('demo', False))
+    return trials
+
+
+def assign_balanced_order(player):
+    session, participant = player.session, player.participant
+    if not session.config.get('balanced'):
+        return
+    if db._db.get_bind().dialect.name == 'postgresql':
+        key = int.from_bytes(hashlib.sha256(session.code.encode()).digest()[:8], 'big', signed=True)
+        with db._db.no_autoflush:
+            db.query(func.pg_advisory_xact_lock(key)).scalar()
+        db._db.refresh(participant, ['_vars'])
+    if participant.vars.get('assigned_state_order'):
+        return
+    assigned = Counter(tuple(person.vars.get('assigned_state_order') or ()) for person in session.get_participants())
+    options = [order for pair in balanced_pairs(session.config['balanced_state_pairs']) for order in (pair, pair[::-1])]
+    minimum = min(assigned[order] for order in options)
+    order = random.SystemRandom().choice([order for order in options if assigned[order] == minimum])
+    pair = canonical_pair(order)
+    trials = make_schedule(session, pair, int(order != pair))
+    participant.schedule = trials
+    for mapping_player in Player.objects_filter(participant=participant).all():
+        mapping_player.trial_json = json.dumps(trials[mapping_player.round_number - 1])
+    participant.assigned_state_order = list(order)
+
+
+def vars_for_admin_report(subsession):
+    session = subsession.session
+    if not session.config.get('balanced'):
+        return dict(allocation_rows=[])
+    people = session.get_participants()
+    starts = Counter(tuple(person.vars.get('assigned_state_order') or ()) for person in people)
+    finishes = Counter(tuple(person.vars.get('assigned_state_order') or ()) for person in people
+                       if person.vars.get('finished'))
+    return dict(allocation_rows=[
+        dict(order=' → '.join(DIMENSIONS[key][0] for key in order),
+             assigned=starts[order], completed=finishes[order])
+        for pair in balanced_pairs(session.config['balanced_state_pairs']) for order in (pair, pair[::-1])
+    ])
 
 
 def trial(player):

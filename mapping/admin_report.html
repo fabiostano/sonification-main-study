@@ -1,0 +1,11 @@
+{{ if allocation_rows }}
+<h3>State allocation</h3>
+<table class="table">
+    <thead><tr><th>Presentation order</th><th>Assigned</th><th>Completed</th></tr></thead>
+    <tbody>
+    {{ for row in allocation_rows }}
+    <tr><td>{{ row.order }}</td><td>{{ row.assigned }}</td><td>{{ row.completed }}</td></tr>
+    {{ endfor }}
+    </tbody>
+</table>
+{{ endif }}

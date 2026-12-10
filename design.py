@@ -43,6 +43,17 @@ def canonical_pair(states):
     raise ValueError(f'Invalid cognitive-state pair: {states!r}')
 
 
+def balanced_pairs(value):
+    try:
+        pairs = tuple(canonical_pair([key.strip() for key in item.split('+')]) for item in value.split(','))
+        if len(pairs) == 3 and len(set(pairs)) == 3:
+            return pairs
+    except ValueError:
+        pass
+    raise ValueError('Enter exactly three distinct pairs in balanced_state_pairs, separated by commas. '
+                     'Use + between the two state keys in each pair.')
+
+
 def load_manifest(path=None, require_audio=True, production=False):
     manifest = json.loads(Path(path or ROOT / 'stimuli.json').read_text(encoding='utf-8'))
     if production and manifest.get('status') != 'approved':
