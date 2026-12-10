@@ -88,7 +88,7 @@ def context(player):
                 audio_a=t.get('reference_audio'), audio_b=t['audio'],
                 playback_key=f'{player.participant.code}-{player.round_number}',
                 playback_instruction='Play both sounds before entering your estimate.',
-                demo=player.session.config.get('demo', False), n_comparisons=N_COMPARISONS)
+                n_comparisons=N_COMPARISONS)
 
 
 class Estimate(Page):
