@@ -135,6 +135,11 @@ class StateFeedback(Page):
     def vars_for_template(player):
         return dict(state_label=DIMENSIONS[trial(player)['dimension']][0])
 
+    @staticmethod
+    def before_next_page(player, timeout_happened):
+        if player.round_number == len(player.participant.schedule):
+            player.participant.finished = True
+
 
 class StateTransition(Page):
     @staticmethod

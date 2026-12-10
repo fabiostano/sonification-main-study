@@ -1,5 +1,5 @@
 from otree.api import Bot, Submission
-from . import Feedback, ScreenOut, Thanks, eligible
+from . import ScreenOut, Thanks, eligible
 
 
 class PlayerBot(Bot):
@@ -7,5 +7,5 @@ class PlayerBot(Bot):
         if not eligible(self.player):
             yield Submission(ScreenOut, check_html=False)
             return
-        yield Feedback, dict(difficulty=3,intuitiveness=4,strategy='',technical='')
+        assert self.player.participant.finished
         yield Submission(Thanks, check_html=False)

@@ -30,16 +30,6 @@ class Player(BasePlayer):
     technical = models.LongStringField(blank=True, label='Any technical or listening problems? (optional)')
 
 
-class Feedback(Page):
-    form_model = 'player'
-    form_fields = ['difficulty', 'intuitiveness', 'strategy', 'technical']
-    is_displayed = staticmethod(eligible)
-
-    @staticmethod
-    def before_next_page(player, timeout_happened):
-        player.participant.finished = True
-
-
 class Thanks(Page):
     is_displayed = staticmethod(eligible)
 
@@ -60,4 +50,4 @@ class ScreenOut(Page):
         return prolific_return(player, field)
 
 
-page_sequence = [Feedback, Thanks, ScreenOut]
+page_sequence = [Thanks, ScreenOut]
