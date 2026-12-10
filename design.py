@@ -104,7 +104,12 @@ def schedule(manifest, participant_index, rng=None, cognitive_states=STATE_PAIRS
                 parameter_definition=axis['parameter_definition'], level_index=level,
                 reference_id=ref['stimulus_id'], reference_audio=ref['audio'],
                 reference_x=ref['physical_value'], reference_value=100))
-        if block in repeat_after:
+        if manifest.get('repeat_condition') == 'pitch_low' and block % len(ACOUSTICS) == 0:
+            original = next(t for t in trials if t['kind'] == 'estimate' and
+                            t['state_order'] == state_order and t['acoustic'] == 'pitch' and t['level_index'] == 0)
+            trials.append(dict(original, kind='repeat', block_order=block, sequence_position=N_ESTIMATES + 1,
+                               repeat_of_trial_index=trials.index(original) + 1))
+        elif not manifest.get('repeat_condition') and block in repeat_after:
             trials.append(dict(kind='reference_check', block_order=block, sequence_position=N_ESTIMATES + 1,
                                state_order=state_order, dimension=dimension,
                                mapping_id=f'{dimension}__reference_check', stimulus_id=ref['stimulus_id'],
@@ -131,8 +136,11 @@ EXPORT_FIELDS = ['trial_index', 'kind', 'block_order', 'sequence_position', 'com
     'design_version', 'cognitive_state', 'state_pair', 'state_order', 'treatment_order', 'n_levels', 'n_estimates',
     'dimension', 'acoustic', 'base_id', 'stimulus_id', 'audio', 'physical_value', 'unit',
     'parameter_definition', 'level_index', 'reference_id', 'reference_audio', 'reference_x',
-    'reference_value', 'magnitude_estimate', 'attention_pass', 'trial_completed',
-    'reference_plays', 'stimulus_plays', 'response_ms', 'manifest_version', 'manifest_hash',
+    'reference_value', 'magnitude_estimate', 'attention_pass', 'trial_completed', 'repeat_of_trial_index',
+    'reference_plays', 'stimulus_plays', 'reference_listen_time_s', 'comparison_listen_time_s',
+    'response_ms', 'manifest_version', 'manifest_hash',
     'is_mock', 'is_demo']
-PROFILE_FIELDS = ['age', 'gender', 'musical_years', 'listening_device', 'browser_info']
+PROFILE_FIELDS = ['age', 'gender', 'musical_years', 'listening_device', 'browser_info',
+                  'browser_audio_output', 'headphone_screen_answers', 'headphone_screen_correct_answers',
+                  'headphone_screen_score', 'headphone_screen_trial_count']
 CSV_FIELDS = ['session_code', 'participant_code', 'participant_label'] + EXPORT_FIELDS + PROFILE_FIELDS

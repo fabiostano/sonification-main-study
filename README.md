@@ -16,13 +16,13 @@ From `main-study`, using its Python environment:
 
 ```powershell
 $env:MAPPING_DEMO_AUDIO = '1'
-$env:MAPPING_DEMO_MANIFEST = 'stimuli-resonant-demo.json'
+Remove-Item Env:MAPPING_DEMO_MANIFEST -ErrorAction SilentlyContinue
 & .\.venv\Scripts\python.exe -c 'from otree.main import execute_from_command_line; execute_from_command_line()' devserver_inner 8001
 ```
 
 Open http://127.0.0.1:8001 and choose a pair. Demo mode is a server launch setting, so the same 15 pairs are available in demo and collection. Create new sessions for this revision and keep older-design exports separate. The Python entry point avoids relying on the Windows `otree.exe` wrapper.
 
-The Resonant Body demo uses the 11 existing standard endpoint MP3s. Run `prepare_resonant_demo.py PATH_TO_ENDPOINT_CSV` to recreate its catalog and audio from the saved batch CSV and sidecar. This catalog is available only in demo mode. Omit `MAPPING_DEMO_MANIFEST` to use the original draft sound set.
+The Resonant Body demo uses the 11 existing standard endpoint MP3s. Run `prepare_resonant_demo.py PATH_TO_ENDPOINT_CSV` to recreate its catalog and audio from the saved batch CSV and sidecar. This catalog is available only in demo mode. Omit `MAPPING_DEMO_MANIFEST` to use the final Resonant Body Drone WAVs from V2, including the half-strength brightness tilt on added noise.
 
 For a fresh installation, create `.venv` and install `requirements.txt`. Use `prepare_demo.py` to generate the original draft audio only if needed. Five-level catalogs supply their two extreme levels and the shared reference. Preserve audio files referenced by earlier sessions.
 
@@ -55,3 +55,5 @@ The spoken checks use the Microsoft Zira US-English voice at a slower speed. The
 The bot runner exercises all 15 pairs in isolated workspaces, using in-memory databases. It compares the results from the three supported CSV formats. Listening quality requires a separate manual check.
 
 The research brief used Walker (2002), DOI 10.1037/1076-898X.8.4.211, and Axon, Goldsmith & Creese (2018), DOI 10.21743/jaes.2018.0057, as methodological background.
+
+The equipment check requires headphones. The four-round stereo check stores the score and answer key without using the score for eligibility. A no-consent or no-headphones response ends the study locally. Configure the main study?s own Prolific completion paths before recruitment.

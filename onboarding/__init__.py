@@ -1,5 +1,16 @@
 from otree.api import *
 from design import DIMENSIONS
+from .headphone_screen import TRIAL_COUNT, correct_answers, trial_order
+
+
+def eligible(player):
+    profile = player.participant.profile or {}
+    return profile.get('screening_outcome') not in ('declined', 'equipment_ineligible')
+
+
+def volume_audio(player):
+    axis = player.session.manifest['axes']['pitch']
+    return axis['levels'][axis['reference_index']]['audio']
 
 
 class C(BaseConstants):
@@ -17,19 +28,21 @@ class Group(BaseGroup):
 
 
 class Player(BasePlayer):
-    consent = models.BooleanField(label='I am at least 18, have read the information above, and voluntarily agree to participate.')
+    consent = models.BooleanField(choices=[[True, 'I agree'], [False, 'I do not agree']], widget=widgets.RadioSelect)
     age = models.IntegerField(min=18, max=120)
     gender = models.StringField(blank=True, label='Gender (optional; you may leave blank)')
     musical_years = models.FloatField(min=0, max=100, label='Years of musical training (0 if none)')
-    listening_device = models.StringField(choices=['Headphones', 'Earphones', 'Speakers'], label='Listening device')
+    listening_device = models.StringField(choices=['Headphones', 'External high-quality speakers',
+                                                   'Laptop or smartphone speakers', 'Other'], label='Listening device')
     browser_info = models.LongStringField(blank=True)
     audio_ok = models.BooleanField(label='I heard the audio clearly and set a comfortable volume.')
     practice = models.FloatField(label='If the comparison represents half the reference amount (100), what value should you enter?')
-
-
-def consent_error_message(player, value):
-    if not value:
-        return 'Consent is required to continue. You may close this page to decline.'
+    browser_audio_output = models.StringField(blank=True, max_length=32)
+    equipment_confirmation = models.StringField(choices=[
+        ['headphones', 'I am now using headphones.'],
+        ['unavailable', 'I do not currently have access to headphones.'],
+    ], widget=widgets.RadioSelect)
+    headphone_screen_answers = models.StringField(max_length=TRIAL_COUNT)
 
 
 def audio_ok_error_message(player, value):
@@ -46,24 +59,81 @@ class Consent(Page):
     form_model = 'player'
     form_fields = ['consent']
 
+    @staticmethod
+    def before_next_page(player, timeout_happened):
+        if not player.consent:
+            player.participant.profile = dict(screening_outcome='declined')
+
 
 class Setup(Page):
     form_model = 'player'
-    form_fields = ['age', 'gender', 'musical_years', 'listening_device', 'browser_info', 'audio_ok']
+    form_fields = ['age', 'gender', 'musical_years', 'listening_device', 'browser_info', 'browser_audio_output', 'audio_ok']
+    is_displayed = staticmethod(eligible)
 
     @staticmethod
     def vars_for_template(player):
-        axis = player.session.manifest['axes']['pitch']
-        return dict(audio=axis['levels'][axis['reference_index']]['audio'])
+        return dict(volume_audio=volume_audio(player))
 
     @staticmethod
     def before_next_page(player, timeout_happened):
-        player.participant.profile = {key: player.field_maybe_none(key) for key in ['age', 'gender', 'musical_years', 'listening_device', 'browser_info']}
+        player.participant.profile = {key: player.field_maybe_none(key) for key in
+                                      ['age', 'gender', 'musical_years', 'listening_device', 'browser_info', 'browser_audio_output']}
+
+
+class EquipmentCorrection(Page):
+    form_model = 'player'
+    form_fields = ['equipment_confirmation', 'browser_audio_output']
+
+    @staticmethod
+    def is_displayed(player):
+        return eligible(player) and player.participant.profile.get('listening_device') != 'Headphones'
+
+    @staticmethod
+    def vars_for_template(player):
+        return dict(volume_audio=volume_audio(player))
+
+    @staticmethod
+    def before_next_page(player, timeout_happened):
+        profile = dict(player.participant.profile, browser_audio_output=player.browser_audio_output)
+        if player.equipment_confirmation == 'headphones':
+            profile['listening_device'] = 'Headphones'
+        else:
+            profile['screening_outcome'] = 'equipment_ineligible'
+        player.participant.profile = profile
+
+
+class HeadphoneScreen(Page):
+    form_model = 'player'
+    form_fields = ['headphone_screen_answers']
+    is_displayed = staticmethod(eligible)
+
+    @staticmethod
+    def vars_for_template(player):
+        trials = [dict(number=i, tones=[dict(position=j, label=f'Tone {j}',
+                       audio=f'stimuli/headphone-screen/{clip}-{j}.wav') for j in range(1, 4)])
+                  for i, clip in enumerate(trial_order(player.participant), 1)]
+        return dict(trials=trials, trial_count=TRIAL_COUNT)
+
+    @staticmethod
+    def error_message(player, values):
+        answers = values.get('headphone_screen_answers') or ''
+        if len(answers) != TRIAL_COUNT or any(answer not in '123' for answer in answers):
+            return f'Choose the quietest tone in all {TRIAL_COUNT} rounds.'
+
+    @staticmethod
+    def before_next_page(player, timeout_happened):
+        expected = correct_answers(trial_order(player.participant))
+        answers = player.headphone_screen_answers
+        player.participant.profile = dict(player.participant.profile, headphone_screen_answers=answers,
+                                          headphone_screen_correct_answers=expected,
+                                          headphone_screen_score=sum(a == b for a, b in zip(answers, expected)),
+                                          headphone_screen_trial_count=TRIAL_COUNT)
 
 
 class Practice(Page):
     form_model = 'player'
     form_fields = ['practice']
+    is_displayed = staticmethod(eligible)
 
     @staticmethod
     def vars_for_template(player):
@@ -74,4 +144,4 @@ class Practice(Page):
                     second_definition=second_definition)
 
 
-page_sequence = [Consent, Setup, Practice]
+page_sequence = [Consent, Setup, EquipmentCorrection, HeadphoneScreen, Practice]

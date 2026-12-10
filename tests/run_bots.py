@@ -46,8 +46,11 @@ def main():
                 assert result['trials'] == 2 * N_ROUNDS
                 assert len(result['individual']) == 20
                 assert not result['exclusions']
-                assert len(result['reference_checks']) == 4
-                assert all(check['outcome'] == 'pass' for check in result['reference_checks'])
+                if demo_manifest:
+                    assert len(result['reference_checks']) + len(result['repeat_checks']) == 4
+                else:
+                    assert len(result['repeat_checks']) == 4
+                    assert all(check['original'] == check['repeat'] for check in result['repeat_checks'])
                 pair = config['cognitive_states']
                 assert result['pair_counts']['__'.join(pair)] == 2
                 assert all(result['state_counts'][state] == 2 for state in pair)

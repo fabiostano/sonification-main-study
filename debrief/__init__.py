@@ -1,4 +1,12 @@
 from otree.api import *
+from onboarding import eligible
+from urllib.parse import urlencode
+
+
+def prolific_return(player, field):
+    code = player.session.config.get(field, '').strip()
+    return dict(prolific_url='https://app.prolific.com/submissions/complete?' + urlencode(dict(cc=code))
+                if code and not player.session.config.get('demo') else '')
 
 
 class C(BaseConstants):
@@ -25,6 +33,7 @@ class Player(BasePlayer):
 class Feedback(Page):
     form_model = 'player'
     form_fields = ['difficulty', 'intuitiveness', 'strategy', 'technical']
+    is_displayed = staticmethod(eligible)
 
     @staticmethod
     def before_next_page(player, timeout_happened):
@@ -32,7 +41,23 @@ class Feedback(Page):
 
 
 class Thanks(Page):
-    pass
+    is_displayed = staticmethod(eligible)
+
+    @staticmethod
+    def vars_for_template(player):
+        return prolific_return(player, 'prolific_completion_code')
 
 
-page_sequence = [Feedback, Thanks]
+class ScreenOut(Page):
+    @staticmethod
+    def is_displayed(player):
+        return not eligible(player)
+
+    @staticmethod
+    def vars_for_template(player):
+        outcome = player.participant.profile['screening_outcome']
+        field = 'prolific_equipment_code' if outcome == 'equipment_ineligible' else 'prolific_declined_code'
+        return prolific_return(player, field)
+
+
+page_sequence = [Feedback, Thanks, ScreenOut]

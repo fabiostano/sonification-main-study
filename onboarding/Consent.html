@@ -1,8 +1,19 @@
 {{ extends 'global/Page.html' }}
-{{ block title }}How do sounds communicate work-related states?{{ endblock }}
+{{ block title }}Participant information and consent{{ endblock }}
 {{ block content }}
-<p>You will hear short sounds and estimate the mental-state values they represent. We study your interpretation of the sounds, rather than changes in your own mental state.</p>
-<p>Participation is voluntary. You may stop by closing the page. Use a comfortable listening volume. We record your estimates, questionnaire answers, browser information and playback interaction counts.</p>
-<p class="notice">Research draft: before recruitment, the researcher must supply the institution, contact details, approved consent/privacy wording, retention policy, compensation and withdrawal procedure.</p>
-{{ formfields }}{{ next_button }}
+<p>You are invited to take part in a research study in cooperation of Technical University Delft and Karlsruhe Institute of Technology. We are studying how people perceive and interpret changes in sound.</p>
+
+<h3>What will I do?</h3>
+<p>You will listen to a series of short audio examples and answer questions about what you hear and what the sounds suggest to you. The study takes about <strong>10 minutes</strong>. You will need <strong>headphones</strong>.</p>
+
+<h3>Do I have to take part?</h3>
+<p>Taking part is voluntary. You can decline or stop at any point during the study without giving a reason. If you have already answered questions, email the study team with your Prolific ID to withdraw. Your answers will be deleted and excluded from analysis.</p>
+
+<h3>What happens to my data?</h3>
+<p>We collect <strong>demographic data, your audio ratings and written responses</strong>. If your browser provides information about your audio output, we also record its general category. We use these data for the sole purpose of <strong>writing a scientific publication</strong>. Only the researchers directly involved with the project will have access to the anonymized data. Your data will be processed according to GDPR. For questions about the study, email <strong><a href="mailto:fabio.stano@kit.edu">fabio.stano@kit.edu</a></strong>.</p>
+
+<h3>Do you agree to take part?</h3>
+<p>By selecting “I agree,” I confirm that I am at least 18 years old, that I have read and understood the information above, and that I voluntarily agree to take part.</p>
+{{ formfield 'consent' label='' }}
+<button class="otree-btn-next btn btn-primary" type="submit">Continue</button>
 {{ endblock }}

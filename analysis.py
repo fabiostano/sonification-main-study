@@ -34,7 +34,8 @@ def read_csv(text):
             prefix = column[:-len('trial_json')]
             t = json.loads(source[column])
             t.update(participant_code=source.get('participant.code', ''), participant_label=source.get('participant.label',''), session_code=source.get('session.code', ''))
-            for name in ['magnitude_estimate', 'attention_pass', 'trial_completed', 'reference_plays', 'stimulus_plays', 'response_ms']:
+            for name in ['magnitude_estimate', 'attention_pass', 'trial_completed', 'reference_plays', 'stimulus_plays',
+                         'reference_listen_time_s', 'comparison_listen_time_s', 'response_ms']:
                 t[name] = source.get(prefix + name, '')
             # Exported session fields preserve stimulus provenance.
             raw_manifest = source.get('session.manifest')
@@ -101,6 +102,7 @@ def analyze(rows, include_reference=False, require_attention=True):
     pair_lookup = {'__'.join(pair): pair for pair in STATE_PAIRS}
     pair_counts, state_counts = Counter(), Counter()
     reference_checks = []
+    repeat_checks = []
     for pid, records in participants.items():
         pairs = {r.get('state_pair') for r in records}
         if len(pairs) != 1 or next(iter(pairs)) not in pair_lookup:
@@ -118,7 +120,25 @@ def analyze(rows, include_reference=False, require_attention=True):
         checks = [r for r in records if r.get('kind') == 'attention']
         attention_ok = len(checks)==2 and all(truth(r.get('trial_completed')) and truth(r.get('attention_pass')) for r in checks)
         reference_ok = {}
+        trials_by_index = {int(r['trial_index']): r for r in records}
         for state in pair:
+            low_pitch_repeats = [r for r in records if r.get('kind') == 'repeat' and r['cognitive_state'] == state]
+            if low_pitch_repeats:
+                if len(low_pitch_repeats) != 1:
+                    raise ValueError('Each state can have only one low-pitch repeat.')
+                repeat = low_pitch_repeats[0]
+                original = trials_by_index.get(int(repeat['repeat_of_trial_index']))
+                if (not original or original['kind'] != 'estimate' or original['cognitive_state'] != state
+                        or original['acoustic'] != 'pitch' or int(original['level_index']) != 0
+                        or any(repeat[name] != original[name] for name in ('audio', 'reference_audio'))):
+                    raise ValueError('Low-pitch repeat has an invalid original comparison.')
+                first, second = [float(r['magnitude_estimate']) if truth(r.get('trial_completed')) else None
+                                 for r in (original, repeat)]
+                repeat_checks.append(dict(session=pid[0], participant=pid[1], state=state,
+                                          original=first, repeat=second,
+                                          difference=second-first if first is not None and second is not None else None))
+                reference_ok[state] = True
+                continue
             repeats = [r for r in records if r.get('kind') == 'reference_check' and r['cognitive_state'] == state]
             if len(repeats) > 1:
                 raise ValueError('Each state can have only one reference repeat.')
@@ -218,14 +238,14 @@ def analyze(rows, include_reference=False, require_attention=True):
         pair_counts={pair:pair_counts[pair] for pair in pair_lookup},
         participants=len(participants), trials=len(unique), duplicates_removed=duplicate_count,
         include_reference=include_reference, require_attention=require_attention, individual=individual,
-        exclusions=exclusions, mappings=summaries, reference_checks=reference_checks,
+        exclusions=exclusions, mappings=summaries, reference_checks=reference_checks, repeat_checks=repeat_checks,
         notes=['Two observed endpoints per mapping. The assigned reference is used only in the optional sensitivity fit.',
                'Two cognitive states per participant; all five acoustic characteristics for each.',
                'Direction is descriptive: the sign of the high-versus-low response contrast.',
                'Two observations give no residual degrees of freedom for an individual fit.',
                'A zero physical endpoint supports direction and response contrast but has no log-log slope.',
-               'Default quality filters require both spoken checks and a rating of exactly 100 on the reference repeat for the relevant state.',
-               'Reference repeats are reported separately from the low/high estimates.',
+               'Default quality filters require both spoken checks. Earlier sessions with identical reference checks also require a rating of 100 for the relevant state.',
+               'Low-pitch repeats are reported separately and do not determine analysis eligibility.',
                'N uses complete, quality-eligible participant mappings; N_assigned and exclusions reported separately.',
                'Client playback starts and response times are descriptive, not proof of listening.'])
 
@@ -238,6 +258,7 @@ def write_outputs(result, directory):
                               ('mapping-summary.csv', [{k:v for k,v in r.items() if k!='groups'} for r in result['mappings']]),
                               ('exclusions.csv', result['exclusions']),
                               ('reference-checks.csv', result['reference_checks']),
+                              ('low-pitch-repeats.csv', result['repeat_checks']),
                               ('group-fits.csv', [dict(mapping_id=m['mapping_id'], group=g, **{k:v for k,v in values.items() if k!='points'}) for m in result['mappings'] for g,values in m['groups'].items()])]:
         with (directory/filename).open('w',newline='',encoding='utf-8') as f:
             if records:

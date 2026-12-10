@@ -27,9 +27,14 @@ class PipelineTests(unittest.TestCase):
                 estimates=[r for r in s if r['kind']=='estimate']
                 self.assertEqual([r['cognitive_state'] for r in estimates], [order[0]]*10 + [order[1]]*10)
                 self.assertEqual([r['block_order'] for r in s if r['kind']=='attention'],[4,8])
-                checks = [r for r in s if r['kind']=='reference_check']
+                checks = [r for r in s if r['kind']=='repeat']
                 self.assertEqual([r['cognitive_state'] for r in checks], list(order))
-                self.assertTrue(all(r['reference_audio'] == r['audio'] and r['expected'] == 100 for r in checks))
+                for check in checks:
+                    original = s[check['repeat_of_trial_index'] - 1]
+                    self.assertEqual((original['kind'], original['acoustic'], original['level_index']),
+                                     ('estimate', 'pitch', 0))
+                    self.assertEqual((check['audio'], check['reference_audio'], check['cognitive_state']),
+                                     (original['audio'], original['reference_audio'], original['cognitive_state']))
                 self.assertEqual([r['comparison_number'] for r in s if r['kind'] != 'attention'], list(range(1,23)))
                 self.assertEqual(len({r['reference_audio'] for r in estimates}),1)
                 for state in pair:
@@ -78,8 +83,12 @@ class PipelineTests(unittest.TestCase):
         from pathlib import Path
         manifest=copy.deepcopy(self.manifest)
         for axis in manifest['axes'].values():
-            axis['levels']=[axis['levels'][i] for i in (0,2,4)]
-            axis['reference_index']=1
+            low, ref, high = axis['levels']
+            axis['levels'] = [low, dict(low, stimulus_id=low['stimulus_id']+'_mid',
+                                      physical_value=(low['physical_value']+ref['physical_value'])/2),
+                              ref, dict(high, stimulus_id=high['stimulus_id']+'_mid',
+                                        physical_value=(high['physical_value']+ref['physical_value'])/2), high]
+            axis['reference_index']=2
         with tempfile.TemporaryDirectory() as temporary:
             path=Path(temporary)/'stimuli.json'
             path.write_text(json.dumps(manifest),encoding='utf-8')
@@ -98,7 +107,9 @@ class PipelineTests(unittest.TestCase):
         broken=copy.deepcopy(parsed)
         next(row for row in broken if row['kind']=='attention')['attention_pass']='False'
         self.assertEqual(len(analyze(broken)['exclusions']),10)
-        broken=copy.deepcopy(parsed)
+        legacy = dict(self.manifest)
+        legacy.pop('repeat_condition')
+        broken = generate(legacy, 30, noise=0, failure_rate=0, dropout_rate=0)
         repeat=next(row for row in broken if row['kind']=='reference_check')
         repeat['magnitude_estimate']='90'
         filtered=analyze(broken)
@@ -130,7 +141,9 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(len(analyze(read_csv(f.getvalue()))['individual']),10)
 
     def test_production_guard(self):
-        with self.assertRaisesRegex(ValueError,'Collection blocked'):load_manifest(production=True)
+        self.assertEqual(load_manifest(production=True)['base_id'], 'resonant_body_drone')
+        with self.assertRaisesRegex(ValueError,'Collection blocked'):
+            load_manifest('stimuli-resonant-demo.json', production=True)
 
 
 if __name__=='__main__':unittest.main()

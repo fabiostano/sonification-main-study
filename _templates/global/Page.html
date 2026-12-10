@@ -1,3 +1,11 @@
 {{ extends 'otree/Page.html' }}
 {{ block debug_info }}{{ endblock }}
-{{ block styles }}<link rel="stylesheet" href="{{ static 'study.css' }}">{{ endblock }}
+{{ block styles }}
+<link rel="stylesheet" href="{{ static 'study.css' }}">
+<link rel="stylesheet" href="{{ static 'global/pretest.css' }}">
+<link rel="stylesheet" href="{{ static 'global/me-slider.css' }}">
+{{ endblock }}
+{{ block scripts }}
+<script src="{{ static 'global/pretest.js' }}" defer></script>
+<script src="{{ static 'global/me-slider.js' }}" defer></script>
+{{ endblock }}

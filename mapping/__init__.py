@@ -3,6 +3,7 @@ import math
 import random
 from os import environ
 from otree.api import *
+from onboarding import eligible
 from design import N_ROUNDS, N_COMPARISONS, DIMENSIONS, CSV_FIELDS, canonical_pair, load_manifest, digest, schedule
 
 
@@ -29,6 +30,8 @@ class Player(BasePlayer):
     reference_plays = models.IntegerField(initial=0, min=0)
     stimulus_plays = models.IntegerField(initial=0, min=0)
     response_ms = models.FloatField(initial=0, min=0)
+    reference_listen_time_s = models.FloatField(blank=True, min=0)
+    comparison_listen_time_s = models.FloatField(blank=True, min=0)
 
 
 def magnitude_estimate_error_message(player, value):
@@ -70,17 +73,26 @@ def context(player):
     t = trial(player)
     label = DIMENSIONS[t['dimension']][0]
     return dict(t=t, label=label, progress=round(100*(player.round_number-1)/N_ROUNDS),
+                audio_a=t.get('reference_audio'), audio_b=t['audio'],
+                playback_key=f'{player.participant.code}-{player.round_number}',
+                playback_instruction='Play both sounds before entering your estimate.',
                 demo=player.session.config.get('demo', False), n_comparisons=N_COMPARISONS)
 
 
 class Estimate(Page):
     form_model = 'player'
-    form_fields = ['magnitude_estimate', 'reference_plays', 'stimulus_plays', 'response_ms']
+    form_fields = ['magnitude_estimate', 'reference_plays', 'stimulus_plays', 'response_ms',
+                   'reference_listen_time_s', 'comparison_listen_time_s']
     vars_for_template = staticmethod(context)
 
     @staticmethod
     def is_displayed(player):
-        return trial(player)['kind'] in ('estimate', 'reference_check')
+        return eligible(player) and trial(player)['kind'] in ('estimate', 'reference_check', 'repeat')
+
+    @staticmethod
+    def error_message(player, values):
+        if not values['reference_plays'] or not values['stimulus_plays']:
+            return 'Play both sounds before entering your estimate.'
 
     @staticmethod
     def before_next_page(player, timeout_happened):
@@ -97,7 +109,7 @@ class Attention(Page):
 
     @staticmethod
     def is_displayed(player):
-        return trial(player)['kind'] == 'attention'
+        return eligible(player) and trial(player)['kind'] == 'attention'
 
     @staticmethod
     def before_next_page(player, timeout_happened):
@@ -118,7 +130,8 @@ def custom_export(players):
         t.update(session_code=p.session.code, participant_code=p.participant.code, participant_label=p.participant.label,
             base_id=manifest.get('base_id', ''), manifest_version=manifest.get('version', ''),
             manifest_hash=p.session.manifest_hash, is_mock=False, is_demo=p.session.config.get('demo', False))
-        for key in ['magnitude_estimate', 'attention_pass', 'trial_completed', 'reference_plays', 'stimulus_plays', 'response_ms']:
+        for key in ['magnitude_estimate', 'attention_pass', 'trial_completed', 'reference_plays', 'stimulus_plays',
+                    'reference_listen_time_s', 'comparison_listen_time_s', 'response_ms']:
             t[key] = p.field_maybe_none(key)
         t.update(p.participant.profile or {})
         yield [t.get(key, '') for key in CSV_FIELDS]

@@ -1,0 +1,10 @@
+{{ extends 'global/Page.html' }}
+{{ block title }}Thank you{{ endblock }}
+{{ block content }}
+{{ if participant.profile.screening_outcome == 'equipment_ineligible' }}
+<p>Headphones are required for this study. Since you do not have access to headphones right now, you cannot continue.</p>
+{{ else }}
+<p>You chose to leave the study.</p>
+{{ endif }}
+{{ include 'debrief/ProlificReturn.html' }}
+{{ endblock }}

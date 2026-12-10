@@ -11,7 +11,10 @@ SESSION_CONFIGS = [
          cognitive_states=[first, second])
     for order, (first, second) in enumerate(STATE_PAIRS, 1)
 ]
-SESSION_CONFIG_DEFAULTS = dict(real_world_currency_per_point=0, participation_fee=0, doc='')
+SESSION_CONFIG_DEFAULTS = dict(real_world_currency_per_point=0, participation_fee=0, doc='',
+                               prolific_completion_code=environ.get('MAPPING_PROLIFIC_COMPLETION_CODE', ''),
+                               prolific_equipment_code=environ.get('MAPPING_PROLIFIC_EQUIPMENT_CODE', ''),
+                               prolific_declined_code=environ.get('MAPPING_PROLIFIC_DECLINED_CODE', ''))
 PARTICIPANT_FIELDS = ['schedule', 'profile', 'finished']
 SESSION_FIELDS = ['manifest', 'manifest_hash']
 LANGUAGE_CODE = 'en'

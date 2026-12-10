@@ -1,5 +1,4 @@
 {{ extends 'global/Page.html' }}
-{{ block styles }}<link rel="stylesheet" href="{{ static 'study.css' }}?v=playback-4">{{ endblock }}
 {{ block title }}{{ label }}{{ endblock }}
 {{ block content }}
 <p class="eyebrow">State {{ t.state_order }} of 2 · Comparison {{ t.comparison_number }} of {{ n_comparisons }}</p>
@@ -9,23 +8,19 @@
   <p>What amount of <strong>{{ label }}</strong> does the comparison represent?</p>
   <p>Use proportions relative to 100.</p>
 </div>
-<div class="comparison-grid">
-  <div class="comparison-card">
-    <button type="button" class="audio-button" data-audio="reference" aria-label="Play Reference" aria-pressed="false">
-      {{ include 'global/PlaybackIcons.html' }}
-      <span>Reference</span>
-    </button>
-    <audio id="reference" preload="metadata" src="{{ static t.reference_audio }}"></audio>
-    <div class="reference-value"><strong>100</strong><span class="reference-caption">{{ label }}</span></div>
-  </div>
-  <div class="comparison-card">
-    <button type="button" class="audio-button" data-audio="stimulus" aria-label="Play Comparison" aria-pressed="false">
-      {{ include 'global/PlaybackIcons.html' }}
-      <span>Comparison</span>
-    </button>
-    <audio id="stimulus" preload="metadata" src="{{ static t.audio }}"></audio>
-    <div class="comparison-value">{{ formfield 'magnitude_estimate' label=label }}</div>
-  </div>
-</div>
-{{ include 'global/Telemetry.html' }}
-<div class="comparison-next">{{ next_button }}</div>{{ endblock }}
+{{ with estimate_field = 'magnitude_estimate' }}{{ with reference_magnitude = 100 }}{{ with estimate_dimension = label }}
+{{ include 'global/AudioPair.html' }}
+{{ endwith }}{{ endwith }}{{ endwith }}
+<input type="hidden" name="reference_listen_time_s" data-listen-time-for="reference_plays">
+<input type="hidden" name="comparison_listen_time_s" data-listen-time-for="stimulus_plays">
+<input type="hidden" name="response_ms" id="response_ms" value="0">
+<script>
+(() => {
+  const started = performance.now();
+  document.querySelector('form').addEventListener('submit', () => {
+    document.getElementById('response_ms').value = Math.round(performance.now() - started);
+  });
+})();
+</script>
+<div class="comparison-next">{{ next_button }}</div>
+{{ endblock }}
