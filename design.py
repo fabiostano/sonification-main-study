@@ -156,5 +156,6 @@ EXPORT_FIELDS = ['trial_index', 'kind', 'block_order', 'sequence_position', 'com
     'is_mock', 'is_demo']
 PROFILE_FIELDS = ['age', 'gender', 'musical_years', 'listening_device', 'browser_info',
                   'browser_audio_output', 'headphone_screen_answers', 'headphone_screen_correct_answers',
-                  'headphone_screen_score', 'headphone_screen_trial_count']
+                  'headphone_screen_score', 'headphone_screen_trial_count',
+                  'huggins_pitch_answer', 'huggins_pitch_target', 'huggins_pitch_correct']
 CSV_FIELDS = ['session_code', 'participant_code', 'participant_label'] + EXPORT_FIELDS + PROFILE_FIELDS

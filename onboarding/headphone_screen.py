@@ -12,3 +12,7 @@ def trial_order(participant):
 
 def correct_answers(order):
     return ''.join(str(QUIETEST_BY_CLIP[clip - 1]) for clip in order)
+
+
+def huggins_order(participant):
+    return Random(f'huggins:{participant.code}').sample((1, 2, 3), 3)

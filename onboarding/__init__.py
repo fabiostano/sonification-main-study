@@ -1,6 +1,6 @@
 from otree.api import *
 from design import DIMENSIONS, state_key
-from .headphone_screen import TRIAL_COUNT, correct_answers, trial_order
+from .headphone_screen import TRIAL_COUNT, correct_answers, huggins_order, trial_order
 
 
 def eligible(player):
@@ -43,6 +43,7 @@ class Player(BasePlayer):
         ['unavailable', 'I do not currently have access to headphones.'],
     ], widget=widgets.RadioSelect)
     headphone_screen_answers = models.StringField(max_length=TRIAL_COUNT)
+    huggins_pitch_answer = models.IntegerField(min=1, max=3)
 
 
 def audio_ok_error_message(player, value):
@@ -104,15 +105,19 @@ class EquipmentCorrection(Page):
 
 class HeadphoneScreen(Page):
     form_model = 'player'
-    form_fields = ['headphone_screen_answers']
+    form_fields = ['headphone_screen_answers', 'huggins_pitch_answer']
     is_displayed = staticmethod(eligible)
 
     @staticmethod
     def vars_for_template(player):
-        trials = [dict(number=i, tones=[dict(position=j, label=f'Tone {j}',
+        trials = [dict(number=i, huggins=False, tones=[dict(position=j, label=f'Tone {j}',
                        audio=f'stimuli/headphone-screen/{clip}-{j}.wav') for j in range(1, 4)])
                   for i, clip in enumerate(trial_order(player.participant), 1)]
-        return dict(trials=trials, trial_count=TRIAL_COUNT)
+        trials.append(dict(number=TRIAL_COUNT + 1, huggins=True, tones=[
+            dict(position=i, label=f'Sound {i}', audio=f'stimuli/headphone-screen/pitch-{clip}.wav')
+            for i, clip in enumerate(huggins_order(player.participant), 1)
+        ]))
+        return dict(trials=trials, trial_count=len(trials))
 
     @staticmethod
     def error_message(player, values):
@@ -124,10 +129,14 @@ class HeadphoneScreen(Page):
     def before_next_page(player, timeout_happened):
         expected = correct_answers(trial_order(player.participant))
         answers = player.headphone_screen_answers
+        huggins_target = huggins_order(player.participant).index(2) + 1
         player.participant.profile = dict(player.participant.profile, headphone_screen_answers=answers,
                                           headphone_screen_correct_answers=expected,
                                           headphone_screen_score=sum(a == b for a, b in zip(answers, expected)),
-                                          headphone_screen_trial_count=TRIAL_COUNT)
+                                          headphone_screen_trial_count=TRIAL_COUNT,
+                                          huggins_pitch_answer=player.huggins_pitch_answer,
+                                          huggins_pitch_target=huggins_target,
+                                          huggins_pitch_correct=player.huggins_pitch_answer == huggins_target)
 
 
 class Practice(Page):

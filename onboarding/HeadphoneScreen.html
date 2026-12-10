@@ -2,13 +2,20 @@
 {{ block title }}Headphone check{{ endblock }}
 {{ block content }}
 <div class="headphone-check text-center">
-<p>Keep the volume you just set. Select the tone that sounds quietest. You can replay any tone.</p>
+<p>Keep the volume you just set. You can replay any sound.</p>
 {{ formfield_errors 'headphone_screen_answers' }}
+{{ formfield_errors 'huggins_pitch_answer' }}
 <input type="hidden" name="headphone_screen_answers" value="">
+<input type="hidden" name="huggins_pitch_answer" value="">
 <div id="headphone-screen">
     {{ for trial in trials }}
     <fieldset class="mb-3" data-headphone-trial {{ if trial.number != 1 }}hidden{{ endif }}>
         <legend class="fs-6 mb-3">Round {{ trial.number }} of {{ trial_count }}</legend>
+        {{ if trial.huggins }}
+        <p>One of these three noise sounds contains a faint tone. Select the sound in which you hear the tone.</p>
+        {{ else }}
+        <p>Select the tone that sounds quietest.</p>
+        {{ endif }}
         <div class="headphone-check-controls">
             {{ for tone in trial.tones }}
             <div class="headphone-tone">
@@ -19,7 +26,7 @@
                 </div>
                 <label class="headphone-tone-choice">
                     <input type="radio" name="tone-{{ trial.number }}" value="{{ tone.position }}" autocomplete="off">
-                    <span class="visually-hidden">Tone {{ tone.position }} was quietest</span>
+                    <span class="visually-hidden">Select {{ tone.label }}</span>
                 </label>
             </div>
             {{ endfor }}
@@ -30,5 +37,5 @@
 <button id="headphone-screen-next" class="btn btn-primary" type="button" disabled>Next round</button>
 <button id="headphone-screen-submit" class="otree-btn-next btn btn-primary" type="submit" hidden disabled>Continue</button>
 </div>
-<script src="{{ static 'global/headphone-screen.js' }}?v=4" defer></script>
+<script src="{{ static 'global/headphone-screen.js' }}?v=5" defer></script>
 {{ endblock }}
