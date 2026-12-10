@@ -1,7 +1,9 @@
 (() => {
     const trials = [...document.querySelectorAll('[data-headphone-trial]')];
     const field = document.querySelector('input[name="headphone_screen_answers"]');
-    const huggins = document.querySelector('input[name="huggins_pitch_answer"]');
+    const huggins = ['huggins_pitch_answer', 'huggins_pitch_second_answer'].map(
+        name => document.querySelector(`input[name="${name}"]`)
+    );
     const next = document.getElementById('headphone-screen-next');
     const submit = document.getElementById('headphone-screen-submit');
     if (!trials.length || !field || !next || !submit) return;
@@ -11,8 +13,8 @@
         const answers = trials.map(trial => trial.querySelector('input:checked')?.value || '');
         const lastRound = activeRound === trials.length - 1;
         const ready = lastRound && answers.every(Boolean);
-        field.value = ready ? answers.slice(0, -1).join('') : '';
-        huggins.value = ready ? answers.at(-1) : '';
+        field.value = ready ? answers.slice(0, -huggins.length).join('') : '';
+        huggins.forEach((input, i) => { input.value = ready ? answers.at(i - huggins.length) : ''; });
         next.hidden = lastRound;
         next.disabled = !answers[activeRound];
         submit.hidden = !lastRound;

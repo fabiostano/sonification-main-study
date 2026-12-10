@@ -5,8 +5,10 @@
 <p>Keep the volume you just set. You can replay any sound.</p>
 {{ formfield_errors 'headphone_screen_answers' }}
 {{ formfield_errors 'huggins_pitch_answer' }}
+{{ formfield_errors 'huggins_pitch_second_answer' }}
 <input type="hidden" name="headphone_screen_answers" value="">
 <input type="hidden" name="huggins_pitch_answer" value="">
+<input type="hidden" name="huggins_pitch_second_answer" value="">
 <div id="headphone-screen">
     {{ for trial in trials }}
     <fieldset class="mb-3" data-headphone-trial {{ if trial.number != 1 }}hidden{{ endif }}>
@@ -37,5 +39,5 @@
 <button id="headphone-screen-next" class="btn btn-primary" type="button" disabled>Next round</button>
 <button id="headphone-screen-submit" class="otree-btn-next btn btn-primary" type="submit" hidden disabled>Continue</button>
 </div>
-<script src="{{ static 'global/headphone-screen.js' }}?v=5" defer></script>
+<script src="{{ static 'global/headphone-screen.js' }}?v=6" defer></script>
 {{ endblock }}

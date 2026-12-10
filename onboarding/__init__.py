@@ -44,6 +44,7 @@ class Player(BasePlayer):
     ], widget=widgets.RadioSelect)
     headphone_screen_answers = models.StringField(max_length=TRIAL_COUNT)
     huggins_pitch_answer = models.IntegerField(min=1, max=3)
+    huggins_pitch_second_answer = models.IntegerField(min=1, max=3)
 
 
 def audio_ok_error_message(player, value):
@@ -105,7 +106,7 @@ class EquipmentCorrection(Page):
 
 class HeadphoneScreen(Page):
     form_model = 'player'
-    form_fields = ['headphone_screen_answers', 'huggins_pitch_answer']
+    form_fields = ['headphone_screen_answers', 'huggins_pitch_answer', 'huggins_pitch_second_answer']
     is_displayed = staticmethod(eligible)
 
     @staticmethod
@@ -113,10 +114,11 @@ class HeadphoneScreen(Page):
         trials = [dict(number=i, huggins=False, tones=[dict(position=j, label=f'Tone {j}',
                        audio=f'stimuli/headphone-screen/{clip}-{j}.wav') for j in range(1, 4)])
                   for i, clip in enumerate(trial_order(player.participant), 1)]
-        trials.append(dict(number=TRIAL_COUNT + 1, huggins=True, tones=[
-            dict(position=i, label=f'Sound {i}', audio=f'stimuli/headphone-screen/pitch-{clip}.wav')
-            for i, clip in enumerate(huggins_order(player.participant), 1)
-        ]))
+        for round_number in (1, 2):
+            trials.append(dict(number=TRIAL_COUNT + round_number, huggins=True, tones=[
+                dict(position=i, label=f'Sound {i}', audio=f'stimuli/headphone-screen/pitch-{clip}.wav')
+                for i, clip in enumerate(huggins_order(player.participant, round_number), 1)
+            ]))
         return dict(trials=trials, trial_count=len(trials))
 
     @staticmethod
@@ -130,13 +132,17 @@ class HeadphoneScreen(Page):
         expected = correct_answers(trial_order(player.participant))
         answers = player.headphone_screen_answers
         huggins_target = huggins_order(player.participant).index(2) + 1
+        huggins_second_target = huggins_order(player.participant, 2).index(5) + 1
         player.participant.profile = dict(player.participant.profile, headphone_screen_answers=answers,
                                           headphone_screen_correct_answers=expected,
                                           headphone_screen_score=sum(a == b for a, b in zip(answers, expected)),
                                           headphone_screen_trial_count=TRIAL_COUNT,
                                           huggins_pitch_answer=player.huggins_pitch_answer,
                                           huggins_pitch_target=huggins_target,
-                                          huggins_pitch_correct=player.huggins_pitch_answer == huggins_target)
+                                          huggins_pitch_correct=player.huggins_pitch_answer == huggins_target,
+                                          huggins_pitch_second_answer=player.huggins_pitch_second_answer,
+                                          huggins_pitch_second_target=huggins_second_target,
+                                          huggins_pitch_second_correct=player.huggins_pitch_second_answer == huggins_second_target)
 
 
 class Practice(Page):

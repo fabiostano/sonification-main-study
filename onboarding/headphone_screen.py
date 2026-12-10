@@ -14,5 +14,7 @@ def correct_answers(order):
     return ''.join(str(QUIETEST_BY_CLIP[clip - 1]) for clip in order)
 
 
-def huggins_order(participant):
-    return Random(f'huggins:{participant.code}').sample((1, 2, 3), 3)
+def huggins_order(participant, round_number=1):
+    seed = f'huggins:{participant.code}' if round_number == 1 else f'huggins-2:{participant.code}'
+    first = 3 * (round_number - 1) + 1
+    return Random(seed).sample(range(first, first + 3), 3)
