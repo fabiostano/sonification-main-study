@@ -21,7 +21,7 @@ function table(id,headers,rows){const t=$(id);t.replaceChildren();const tr=docum
 $('run').onclick=async()=>{try{$('error').textContent='';if(!$('file').files.length&&!exampleCsv)throw Error('Choose a CSV file first.');$('run').disabled=true;
 const response=await fetch('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({csv:exampleCsv||await $('file').files[0].text(),include_reference:$('reference').checked,ignore_attention:$('attention').checked})});const data=await response.json();if(!response.ok)throw Error(data.error);result=data;render()}catch(e){$('results').hidden=true;$('error').textContent=e.message}finally{$('run').disabled=false}};
 function render(){$('results').hidden=false;$('type').textContent=`${result.data_type} DATA · ${result.data_type==='REAL'?'Collection export':'Synthetic/demo results are for workflow testing and cannot support empirical conclusions.'} · Reference ${result.include_reference?'included as assigned value':'excluded from fitting'} · Attention checks ${result.require_attention?'required':'ignored'}`;
-const label=state=>state==='effort'?'Mental Effort (Cognitive Load)':state.replaceAll('_',' ');
+const label=state=>state==='effort'?'Cognitive Load':state.replaceAll('_',' ');
 table('states',['Cognitive state','Participants assigned'],Object.entries(result.state_counts).map(([state,n])=>[label(state),n]));
 table('pairs',['Cognitive-state pair','Participants assigned'],Object.entries(result.pair_counts).map(([pair,n])=>[pair.split('__').map(label).join(' + '),n]));
 table('low-pitch-repeats',['Session','Participant','State','Original','Repeat','Difference'],(result.repeat_checks || []).map(r=>[r.session,r.participant,label(r.state),r.original,r.repeat,r.difference]));

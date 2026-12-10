@@ -8,12 +8,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DIMENSIONS = {
-    'focus': ('Focus', 'The degree of concentration on the current work task. Higher values mean more focused attention; lower values mean less focused attention.'),
-    'effort': ('Mental Effort (Cognitive Load)', 'How much mental effort the current work task requires. Higher values mean greater mental effort; lower values mean less mental effort.'),
-    'mental_fatigue': ('Mental Fatigue', 'The degree of mental tiredness or exhaustion associated with work. Higher values mean more mentally fatigued; lower values mean less mentally fatigued.'),
-    'relaxation': ('Relaxation', 'The degree of mental relaxation or calmness during work. Higher values mean more relaxed or calm; lower values mean less relaxed or calm.'),
-    'stress': ('Stress', 'The degree of perceived pressure or tension associated with work. Higher values mean more stressed; lower values mean less stressed.'),
-    'drowsiness': ('Drowsiness', 'The degree of sleepiness or difficulty staying awake. Higher values mean more drowsy; lower values mean less drowsy.'),
+    'focus': ('Focus', 'The degree of concentration on the current work task. Higher values mean more focused attention.'),
+    'effort': ('Cognitive Load', 'How much information you need to hold in mind and process while doing a task. Higher cognitive load represents a higher mental effort.'),
+    'mental_fatigue': ('Mental Fatigue', 'Mental fatigue is the feeling of mental tiredness that can build up after sustained mental effort. Higher values mean greater mental fatigue.'),
+    'relaxation': ('Relaxation', 'Relaxation means feeling calm and at ease, with little mental or physical tension.'),
+    'stress': ('Stress', 'The degree to which you feel that the demands of your work strain your ability to cope. Higher values indicate greater stress.'),
+    'drowsiness': ('Drowsiness', 'Drowsiness means feeling sleepy and having difficulty staying awake.'),
 }
 ACOUSTICS = ['pitch', 'brightness', 'roughness', 'noisiness', 'pulse_frequency']
 STATE_PAIRS = tuple(combinations(DIMENSIONS, 2))
