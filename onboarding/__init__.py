@@ -139,9 +139,9 @@ class Practice(Page):
     def vars_for_template(player):
         estimates = [trial for trial in player.participant.schedule if trial['kind'] == 'estimate']
         label, definition = DIMENSIONS[estimates[0]['dimension']]
-        example = estimates[0]
         return dict(label=label, definition=definition, tutorial=True,
-                    audio_a=example['reference_audio'], audio_b=example['audio'])
+                    audio_a='stimuli/tutorial/amb_1-reference.wav',
+                    audio_b='stimuli/tutorial/amb_1-pitch-low.wav')
 
 
 page_sequence = [Consent, Setup, EquipmentCorrection, HeadphoneScreen, Practice]
