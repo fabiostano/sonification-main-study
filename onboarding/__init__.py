@@ -1,5 +1,5 @@
 from otree.api import *
-from design import DIMENSIONS
+from design import DIMENSIONS, state_key
 from .headphone_screen import TRIAL_COUNT, correct_answers, trial_order
 
 
@@ -138,7 +138,7 @@ class Practice(Page):
     @staticmethod
     def vars_for_template(player):
         estimates = [trial for trial in player.participant.schedule if trial['kind'] == 'estimate']
-        label, definition = DIMENSIONS[estimates[0]['dimension']]
+        label, definition = DIMENSIONS[state_key(estimates[0]['dimension'])]
         return dict(label=label, definition=definition, tutorial=True,
                     audio_a='stimuli/tutorial/amb_1-reference.wav',
                     audio_b='stimuli/tutorial/amb_1-pitch-low.wav')

@@ -31,7 +31,7 @@ def generate(manifest, n=120, seed=42, noise=.15, failure_rate=.08, dropout_rate
                 row['attention_pass'] = not fail
             elif row['trial_completed']:
                 # Deliberately includes opposite polarities and unstructured responses.
-                exponent=polarity*(.65 if t['dimension']=='effort' else .4)
+                exponent=polarity*(.65 if t['dimension']=='workload' else .4)
                 physical_ratio = t['physical_value'] / t['reference_x'] if t['physical_value'] else .25
                 row['magnitude_estimate']=100*math.exp(exponent*math.log(physical_ratio)+rng.gauss(0,noise if polarity else .55))
             rows.append({key:row.get(key,'') for key in CSV_FIELDS})

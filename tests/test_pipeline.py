@@ -47,7 +47,7 @@ class PipelineTests(unittest.TestCase):
                         self.assertEqual(len(trials),2)
 
     def test_cohort_configuration_order(self):
-        self.assertEqual(list(DIMENSIONS),['focus','effort','mental_fatigue','relaxation','stress','drowsiness'])
+        self.assertEqual(list(DIMENSIONS),['focus','workload','mental_fatigue','relaxation','stress','drowsiness'])
         self.assertEqual(len(SESSION_CONFIGS),15)
         self.assertEqual([tuple(c['cognitive_states']) for c in SESSION_CONFIGS],list(STATE_PAIRS))
         self.assertEqual(len({c['name'] for c in SESSION_CONFIGS}),15)

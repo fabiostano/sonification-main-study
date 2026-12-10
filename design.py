@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 DIMENSIONS = {
     'focus': ('Focus', "Focus refers to the extent to which a person's attention is directed toward their current activity. High focus means that a person is concentrating on the activity rather than attending to unrelated thoughts or stimuli."),
-    'effort': ('Mental Workload', "Mental workload refers to the extent to which a person's mental resources are occupied by their current activity. High mental workload means that the activity places considerable demands on their cognitive resources."),
+    'workload': ('Mental Workload', "Mental workload refers to the extent to which a person's mental resources are occupied by their current activity. High mental workload means that the activity places considerable demands on their cognitive resources."),
     'mental_fatigue': ('Mental Fatigue', 'Mental fatigue is the feeling of mental tiredness that can build up after sustained mental effort. Higher values mean greater mental fatigue.'),
     'relaxation': ('Relaxation', 'Relaxation refers to the extent to which a person feels mentally calm and at ease. High relaxation means that a person experiences little mental tension or agitation.'),
     'stress': ('Stress', 'The degree to which you feel that the demands of your work strain your ability to cope. Higher values indicate greater stress.'),
@@ -29,11 +29,16 @@ N_COMPARISONS = N_BLOCKS * N_ESTIMATES + 2
 N_ROUNDS = N_COMPARISONS + len(ATTENTION_AFTER_BLOCKS)
 
 
+def state_key(key):
+    return 'workload' if key == 'effort' else key
+
+
 def canonical_pair(states):
     if not isinstance(states, (list, tuple)) or len(states) != 2:
         raise ValueError('Choose exactly two different cognitive states.')
+    keys = tuple(map(state_key, states))
     for pair in STATE_PAIRS:
-        if pair == tuple(states) or pair[::-1] == tuple(states):
+        if pair == keys or pair[::-1] == keys:
             return pair
     raise ValueError(f'Invalid cognitive-state pair: {states!r}')
 

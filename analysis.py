@@ -10,7 +10,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import numpy as np
 from design import DESIGN_VERSION, DIMENSIONS, ACOUSTICS, ENDPOINTS, N_ESTIMATES, STATE_PAIRS
-from design import STATE_FEEDBACK_FIELDS
+from design import STATE_FEEDBACK_FIELDS, state_key
 
 
 def truth(value):
@@ -80,6 +80,9 @@ def analyze(rows, include_reference=False, require_attention=True):
         raise ValueError('No trial records found.')
     if any(r.get('design_version') != DESIGN_VERSION for r in rows):
         raise ValueError('This dashboard requires paired-state endpoint exports. Keep older-design data separate.')
+    rows = [dict(row, **{field: '__'.join(map(state_key, row[field].split('__')))
+                         for field in ('dimension', 'cognitive_state', 'state_pair', 'mapping_id')
+                         if row.get(field)}) for row in rows]
     cohorts = {(str(r.get('manifest_hash','')), truth(r.get('is_mock')), truth(r.get('is_demo'))) for r in rows}
     if len(cohorts) != 1 or not next(iter(cohorts))[0]:
         raise ValueError('Analyze one manifest and one data type at a time. Mixed real/mock/demo records are not pooled.')

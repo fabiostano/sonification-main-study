@@ -5,7 +5,7 @@ from os import environ
 from otree.api import *
 from onboarding import eligible
 from design import N_ROUNDS, N_COMPARISONS, DIMENSIONS, CSV_FIELDS, canonical_pair, load_manifest, digest, schedule
-from design import STATE_DIFFERENTIALS, STATE_FEEDBACK_FIELDS
+from design import STATE_DIFFERENTIALS, STATE_FEEDBACK_FIELDS, state_key
 
 
 class C(BaseConstants):
@@ -83,7 +83,7 @@ def trial(player):
 
 def context(player):
     t = trial(player)
-    label = DIMENSIONS[t['dimension']][0]
+    label = DIMENSIONS[state_key(t['dimension'])][0]
     return dict(t=t, label=label, tutorial=False, progress=round(100*(player.round_number-1)/N_ROUNDS),
                 audio_a=t.get('reference_audio'), audio_b=t['audio'],
                 playback_key=f'{player.participant.code}-{player.round_number}',
@@ -143,7 +143,7 @@ class StateFeedback(Page):
 
     @staticmethod
     def vars_for_template(player):
-        return dict(state_label=DIMENSIONS[trial(player)['dimension']][0],
+        return dict(state_label=DIMENSIONS[state_key(trial(player)['dimension'])][0],
                     differentials=[dict(field=field, label=label, low=low, high=high)
                                    for field, label, low, high in STATE_DIFFERENTIALS])
 
@@ -161,7 +161,7 @@ class StateTransition(Page):
     @staticmethod
     def vars_for_template(player):
         next_trial = player.participant.schedule[player.round_number]
-        label, definition = DIMENSIONS[next_trial['dimension']]
+        label, definition = DIMENSIONS[state_key(next_trial['dimension'])]
         return dict(state_label=label, definition=definition)
 
 
