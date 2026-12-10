@@ -1,4 +1,4 @@
-<section class="me-comparison" aria-label="Sound comparison" data-playback-key="{{ playback_key }}" data-me-comparison>
+<section class="me-comparison" aria-label="Sound comparison" {{ if not tutorial }}data-playback-key="{{ playback_key }}"{{ endif }} data-me-comparison>
     <div class="me-scale">
         <div class="audio-card me-reference-sound" data-playback-field="reference_plays">
             {{ with sound_file = audio_a }}{{ with sound_label = 'Reference' }}
@@ -9,12 +9,16 @@
         <span class="me-reference-tick" aria-hidden="true"></span>
         <input class="me-slider" type="range" min="-1000" max="1000" step="1" value="0"
                data-reference="{{ reference_magnitude }}"
-               aria-label="Comparison magnitude estimate" aria-describedby="estimate-help" disabled>
+               aria-label="Comparison magnitude estimate" aria-describedby="estimate-help" {{ if not tutorial }}disabled{{ endif }}>
         <span class="me-comparison-tick" aria-hidden="true"></span>
         <div class="me-comparison-controls">
             <div class="me-drag-grip" aria-hidden="true"></div>
-            <fieldset class="numeric-response me-value" data-estimate-gate disabled>
+            <fieldset class="numeric-response me-value" {{ if not tutorial }}data-estimate-gate disabled{{ endif }}>
+                {{ if tutorial }}
+                <input class="form-control" type="number" aria-label="Example estimate" placeholder="Estimate" inputmode="decimal">
+                {{ else }}
                 {{ formfield estimate_field }}
+                {{ endif }}
             </fieldset>
             <div class="audio-card me-comparison-sound" data-playback-field="stimulus_plays">
                 {{ with sound_file = audio_b }}{{ with sound_label = 'Comparison' }}
@@ -24,8 +28,10 @@
         </div>
     </div>
     <p class="me-help" id="estimate-help">Drag the slider or the Comparison box to choose a value between 20 and 500, or type your estimate directly.</p>
+    {{ if not tutorial }}
     <p class="playback-hint help-copy" data-playback-hint role="status">{{ playback_instruction }}</p>
     <p class="me-help"><em>If both sounds have the same perceived {{ estimate_dimension.lower }}, enter {{ reference_magnitude }}.</em></p>
     <input type="hidden" name="reference_plays" value="0">
     <input type="hidden" name="stimulus_plays" value="0">
+    {{ endif }}
 </section>

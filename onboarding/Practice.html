@@ -1,13 +1,34 @@
 {{ extends 'global/Page.html' }}
-{{ block title }}How the comparisons work{{ endblock }}
+{{ block title }}Instructions{{ endblock }}
 {{ block content }}
-<p>You will judge <strong>{{ label }}</strong> first. {{ definition }}</p>
-<p>Then you will judge <strong>{{ second_label }}</strong>. {{ second_definition }}</p>
-<ol>
-  <li>Listen to the Reference, then to the Comparison. Each page tells you which state to judge. You can replay either sound.</li>
-  <li>Enter your estimate of how much of that state the Comparison seems to communicate.</li>
-</ol>
-<p><strong>The Reference always has the value 100.</strong> This is the starting point for your judgment.</p>
-<p>Enter <strong>below 100</strong> if the Comparison represents less of the state, <strong>100</strong> if it represents the same amount, or <strong>above 100</strong> if it represents more. For example, half as much is 50 and twice as much is 200.</p>
-<p>Use any positive number that matches your perception. Decimals are allowed, with no upper limit. Separate spoken clips ask you to type a word.</p>
-{{ formfields }}{{ next_button }}{{ endblock }}
+<div id="comparison-tutorial">
+    <div class="context-note" data-tutorial-step>
+        <h2>Imagine a device that turns {{ label }} into sound</h2>
+        <p>Imagine a device that measures how much {{ label }} you feel and plays a sound based on that level. We want to know what you think different levels of {{ label }} would sound like.</p>
+        <p><strong>{{ label }}</strong><br>{{ definition }}</p>
+        <p>In each round you’ll hear two sounds. The Reference represents a level of <strong>100</strong>. Rate how much {{ label }} the Comparison conveys to you. Enter a number above 100 for more, below 100 for less, or 100 for the same amount.</p>
+    </div>
+    <div class="context-note" data-tutorial-step data-target="300" hidden>
+        <h2>Example 1 · Three times as much</h2>
+        <p>If the Comparison represents three times as much {{ label }} as the Reference, enter <strong>300</strong> (100 × 3 = 300). Try it using the slider or the estimate box below.</p>
+    </div>
+    <div class="context-note" data-tutorial-step data-target="50" hidden>
+        <h2>Example 2 · Half as much</h2>
+        <p>If the Comparison represents half as much {{ label }} as the Reference, enter <strong>50</strong> (100 ÷ 2 = 50). Try it using the same controls.</p>
+    </div>
+    <div class="context-note" data-tutorial-step {{ if not form.practice.errors }}hidden{{ endif }}>
+        <h2>Understanding question</h2>
+        <p>What number should you enter if the Comparison represents twice as much {{ label }} as the Reference?</p>
+        {{ formfield 'practice' }}
+    </div>
+    <div data-tutorial-preview>
+        {{ with reference_magnitude = 100 }}{{ include 'global/AudioPair.html' }}{{ endwith }}
+    </div>
+    <div class="comparison-next d-flex justify-content-center gap-2">
+        <button type="button" class="btn btn-outline-secondary" data-tutorial-back hidden>Back</button>
+        <button type="button" class="btn btn-primary" data-tutorial-next>Next</button>
+        <button type="submit" class="btn btn-primary" hidden>Begin comparisons</button>
+    </div>
+</div>
+<script src="{{ static 'global/comparison-tutorial.js' }}" defer></script>
+{{ endblock }}

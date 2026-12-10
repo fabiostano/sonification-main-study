@@ -31,12 +31,12 @@ class Player(BasePlayer):
     consent = models.BooleanField(choices=[[True, 'I agree'], [False, 'I do not agree']], widget=widgets.RadioSelect)
     age = models.IntegerField(min=18, max=120)
     gender = models.StringField(blank=True, label='Gender (optional; you may leave blank)')
-    musical_years = models.FloatField(min=0, max=100, label='Years of musical training (0 if none)')
+    musical_years = models.FloatField(min=0, max=100, label='Years of musical training or practice (0 if none)')
     listening_device = models.StringField(choices=['Headphones', 'External high-quality speakers',
                                                    'Laptop or smartphone speakers', 'Other'], label='Listening device')
     browser_info = models.LongStringField(blank=True)
     audio_ok = models.BooleanField(label='I heard the audio clearly and set a comfortable volume.')
-    practice = models.FloatField(label='If the comparison represents half the reference amount (100), what value should you enter?')
+    practice = models.FloatField(label='Your answer')
     browser_audio_output = models.StringField(blank=True, max_length=32)
     equipment_confirmation = models.StringField(choices=[
         ['headphones', 'I am now using headphones.'],
@@ -51,8 +51,8 @@ def audio_ok_error_message(player, value):
 
 
 def practice_error_message(player, value):
-    if value != 50:
-        return 'Half of 100 is 50. Please enter 50 to demonstrate proportional estimation.'
+    if value != 200:
+        return 'Think about how to express twice the reference amount of 100, then try again.'
 
 
 class Consent(Page):
@@ -67,7 +67,7 @@ class Consent(Page):
 
 class Setup(Page):
     form_model = 'player'
-    form_fields = ['age', 'gender', 'musical_years', 'listening_device', 'browser_info', 'browser_audio_output', 'audio_ok']
+    form_fields = ['musical_years', 'listening_device', 'browser_info', 'browser_audio_output', 'audio_ok']
     is_displayed = staticmethod(eligible)
 
     @staticmethod
@@ -77,7 +77,7 @@ class Setup(Page):
     @staticmethod
     def before_next_page(player, timeout_happened):
         player.participant.profile = {key: player.field_maybe_none(key) for key in
-                                      ['age', 'gender', 'musical_years', 'listening_device', 'browser_info', 'browser_audio_output']}
+                                      ['musical_years', 'listening_device', 'browser_info', 'browser_audio_output']}
 
 
 class EquipmentCorrection(Page):
@@ -139,9 +139,9 @@ class Practice(Page):
     def vars_for_template(player):
         estimates = [trial for trial in player.participant.schedule if trial['kind'] == 'estimate']
         label, definition = DIMENSIONS[estimates[0]['dimension']]
-        second_label, second_definition = DIMENSIONS[estimates[-1]['dimension']]
-        return dict(label=label, definition=definition, second_label=second_label,
-                    second_definition=second_definition)
+        example = estimates[0]
+        return dict(label=label, definition=definition, tutorial=True,
+                    audio_a=example['reference_audio'], audio_b=example['audio'])
 
 
 page_sequence = [Consent, Setup, EquipmentCorrection, HeadphoneScreen, Practice]

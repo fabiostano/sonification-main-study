@@ -8,7 +8,7 @@ Choose one of 15 session configurations, one for each unordered pair of Focus, M
 
 Each participant completes one state at a time. The starting state is randomly chosen for the session and alternates between consecutive participants. Each state has five randomly ordered acoustic blocks for pitch, brightness, roughness, noisiness, and pulse frequency. Each block presents the low and high endpoints in randomized order against the shared reference assigned 100. The schedule is snapshotted when the session is created.
 
-There are 20 endpoint estimates per participant (two states × five dimensions × two endpoints), two unmarked reference-repeat comparisons, and two spoken attention checks. The reference repeat is inserted after a randomly chosen acoustic block 2–4 of each state. Both state definitions appear in practice. Comparison pages include two playback buttons, the assigned reference value and the participant response.
+There are 20 endpoint estimates per participant (two states × five dimensions × two endpoints), two unmarked reference-repeat comparisons, and two spoken attention checks. The reference repeat is inserted after a randomly chosen acoustic block 2–4 of each state. The interactive Instructions page introduces the first state and guides participants through two example estimates and an understanding question. Comparison pages include two playback buttons, the assigned reference value and the participant response.
 
 ## Local demo
 

@@ -9,7 +9,7 @@ class PlayerBot(Bot):
         if number == 3:
             return
         device = 'Headphones' if number == 1 else 'External high-quality speakers'
-        yield Setup, dict(age=30,gender='',musical_years=2,listening_device=device,browser_info='oTree bot',
+        yield Setup, dict(musical_years=2,listening_device=device,browser_info='oTree bot',
                           browser_audio_output='unavailable',audio_ok=True)
         if number != 1:
             yield EquipmentCorrection, dict(equipment_confirmation='unavailable' if number == 4 else 'headphones',
@@ -17,4 +17,4 @@ class PlayerBot(Bot):
             if number == 4:
                 return
         yield HeadphoneScreen, dict(headphone_screen_answers='1231')
-        yield Practice, dict(practice=50)
+        yield Practice, dict(practice=200)

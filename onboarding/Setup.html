@@ -3,7 +3,7 @@
 {{ block content }}
 <p>Use headphones and choose a quiet place. Start at low volume, play the example, and adjust to a comfortable level. Keep the same headphones and volume throughout the task.</p>
 {{ include 'onboarding/VolumeCheck.html' }}
-{{ formfield 'age' }}{{ formfield 'gender' }}{{ formfield 'musical_years' }}{{ formfield 'listening_device' }}{{ formfield 'audio_ok' }}
+{{ formfield 'musical_years' }}{{ formfield 'listening_device' }}{{ formfield 'audio_ok' }}
 <input type="hidden" name="browser_info" id="browser_info">
 {{ include 'onboarding/BrowserAudioOutput.html' }}
 <script>document.getElementById('browser_info').value=navigator.userAgent;</script>

@@ -72,7 +72,7 @@ def trial(player):
 def context(player):
     t = trial(player)
     label = DIMENSIONS[t['dimension']][0]
-    return dict(t=t, label=label, progress=round(100*(player.round_number-1)/N_ROUNDS),
+    return dict(t=t, label=label, tutorial=False, progress=round(100*(player.round_number-1)/N_ROUNDS),
                 audio_a=t.get('reference_audio'), audio_b=t['audio'],
                 playback_key=f'{player.participant.code}-{player.round_number}',
                 playback_instruction='Play both sounds before entering your estimate.',

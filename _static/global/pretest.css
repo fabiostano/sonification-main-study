@@ -5,6 +5,9 @@
     --line: #d9e3e7;
     --panel: #f3f7f8;
 }
+#comparison-tutorial [hidden] { display: none !important; }
+#comparison-tutorial .context-note h2 { margin-top: 0; }
+#comparison-tutorial .tutorial-preview-idle { opacity: .8; }
 body { color: var(--ink); background: #f7f9fa; }
 .powered-by-otree { display: none; }
 .otree-body { max-width: 880px; margin: 2rem auto; padding: 2.5rem; background: #fff;
