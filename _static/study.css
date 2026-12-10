@@ -1,9 +1,7 @@
 :root{color-scheme:light}body{background:#f3f5f6;color:#18343c;font-family:system-ui,sans-serif}.otree-body{max-width:800px;background:white;padding:42px;margin:32px auto;border-radius:16px}h1{font-size:2rem}h2{font-size:1.1rem}p{line-height:1.65}section{border:1px solid #dbe4e5;border-radius:10px;padding:18px;margin:18px 0}audio{width:100%;max-width:620px}.eyebrow{color:#527078}.notice{background:#fff1cd;padding:14px;border-left:4px solid #b57c0d}progress{width:100%;accent-color:#147c7c}input,select,textarea{max-width:100%}.btn-primary{background:#146d73;border-color:#146d73}@media(max-width:600px){.otree-body{padding:20px;margin:0;border-radius:0}}
 .comparison-prompt{font-size:1rem;line-height:1.5;margin:1.25rem 0 1rem;text-align:center}
 .comparison-prompt p{margin:0 0 .65rem}
-.otree-body:has(.comparison-grid) :is(.otree-title,.eyebrow),.comparison-next{text-align:center}
-.comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,6vw,3.4rem);margin:1.5rem 0 2rem}
-.comparison-card{min-width:0}
+.otree-body:has(.me-comparison) :is(.otree-title,.eyebrow),.comparison-next{text-align:center}
 .audio-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;width:100%;aspect-ratio:1.55;min-height:7rem;padding:.8rem .4rem;border:1.5px solid #4a5662;border-radius:clamp(.9rem,4vw,2rem);background:#719de2;color:#090c11;font:inherit;font-weight:700;font-size:clamp(.8rem,2.7vw,1rem);line-height:1.2;text-transform:uppercase;cursor:pointer;text-align:center}
 .audio-button:hover{background:#7ba7ed}
 .audio-button[aria-pressed=true]{border-color:#114fd6;box-shadow:0 0 0 2px #1b62ee,0 0 19px 4px #2b76ff80}
