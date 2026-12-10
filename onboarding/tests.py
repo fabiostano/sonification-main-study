@@ -16,5 +16,5 @@ class PlayerBot(Bot):
                                             browser_audio_output='unavailable')
             if number == 4:
                 return
-        yield HeadphoneScreen, dict(headphone_screen_answers='1231', huggins_pitch_answer=2, huggins_pitch_second_answer=3)
+        yield HeadphoneScreen, dict(headphone_screen_answers='1231', huggins_pitch_answer=2)
         yield Practice, dict(practice=200)

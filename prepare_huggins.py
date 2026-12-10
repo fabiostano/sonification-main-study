@@ -1,4 +1,4 @@
-"""Generate two three-choice Huggins pitch trials (Milne et al., 2021)."""
+"""Generate one three-choice Huggins pitch trial (Milne et al., 2021)."""
 from pathlib import Path
 import wave
 
@@ -13,10 +13,10 @@ def main():
     frequencies = np.fft.rfftfreq(rate, 1 / rate)
     band = (frequencies >= 564) & (frequencies <= 636)
     ramp = (1 - np.cos(np.linspace(0, np.pi, round(.02 * rate)))) / 2
-    for clip in range(1, 7):
+    for clip in range(1, 4):
         left = rng.normal(size=rate)
         spectrum = np.fft.rfft(left)
-        if clip in (2, 5):
+        if clip == 2:
             spectrum[band] *= -1
         right = np.fft.irfft(spectrum, n=rate)
         stereo = np.column_stack((left, right))
