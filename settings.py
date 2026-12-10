@@ -14,7 +14,8 @@ SESSION_CONFIGS = [
 SESSION_CONFIGS.append(dict(
     name='mapping_balanced', display_name='Balanced study · three state pairs',
     num_demo_participants=6, app_sequence=['onboarding', 'mapping', 'debrief'], demo=DEMO_AUDIO,
-    balanced=True, balanced_state_pairs=environ.get('MAPPING_BALANCED_STATE_PAIRS', ''),
+    balanced=True, balanced_state_pairs=environ.get(
+        'MAPPING_BALANCED_STATE_PAIRS', 'focus+workload,focus+relaxation,workload+relaxation'),
 ))
 SESSION_CONFIG_DEFAULTS = dict(real_world_currency_per_point=0, participation_fee=0, doc='',
                                prolific_completion_code=environ.get('MAPPING_PROLIFIC_COMPLETION_CODE', ''),

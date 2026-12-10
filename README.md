@@ -12,7 +12,7 @@ There are 20 endpoint estimates per participant (two states × five dimensions �
 
 ## Local demo
 
-For combined recruitment, select **Balanced study · three state pairs** and set `balanced_state_pairs` when creating the session. Enter three comma-separated pairs using `+` between state keys. The keys are `focus`, `workload`, `mental_fatigue`, `relaxation`, `stress`, and `drowsiness`. The app can also take a default from `MAPPING_BALANCED_STATE_PAIRS`. After the headphone check, each participant is assigned to one of the least-filled combinations of pair and order, with random tie-breaking. The standard export records the assignment in `participant.assigned_state_order`.
+For combined recruitment, select **Balanced study · three state pairs**. The default pairs are Focus + Mental Workload, Focus + Relaxation, and Mental Workload + Relaxation. Each pair is presented in both orders. To use different pairs, set `balanced_state_pairs` when creating the session or set a deployment default via `MAPPING_BALANCED_STATE_PAIRS`. Enter three comma-separated pairs using `+` between the keys `focus`, `workload`, `mental_fatigue`, `relaxation`, `stress`, and `drowsiness`. After the headphone check, each participant is assigned to one of the least-filled combinations of pair and order, with random tie-breaking. The standard export records the assignment in `participant.assigned_state_order`.
 
 From `main-study`, using its Python environment:
 
