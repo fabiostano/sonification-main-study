@@ -2,12 +2,12 @@
 {{ block title }}Your impressions of {{ state_label }}{{ endblock }}
 {{ block content }}
 <fieldset class="rating-question">
-    <legend>Thinking about the sounds you just heard, how clear was your sense or intuition of which sound changes would signal more or less {{ state_label }}?</legend>
+    <legend><strong>Thinking about the sounds you just heard, how clear was your sense or intuition of which sound changes would signal more or less {{ state_label }}?</strong></legend>
     <div class="segmented-scale five-options">{{ formfield 'state_clarity' label='' }}</div>
     <div class="rating-anchors clarity-anchors"><span>Not at all clear</span><span>Moderately clear</span><span>Extremely clear</span></div>
 </fieldset>
 <div class="rating-question">
-    <p><label for="id_state_sound_description">If you could represent {{ state_label }} with any sound, what would it sound like to you?</label></p>
+    <p><label for="id_state_sound_description"><strong>If you could represent {{ state_label }} with any sound, what would it sound like to you?</strong></label></p>
     <p>Please describe it in your own words. (Optional)</p>
     {{ formfield 'state_sound_description' label='' }}
     {{ include 'global/PrivacyTextHint.html' }}
