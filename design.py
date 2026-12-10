@@ -8,10 +8,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DIMENSIONS = {
-    'focus': ('Focus', 'The degree of concentration on the current work task. Higher values mean more focused attention.'),
-    'effort': ('Cognitive Load', 'How much information you need to hold in mind and process while doing a task. Higher cognitive load represents a higher mental effort.'),
+    'focus': ('Focus', "Focus refers to the extent to which a person's attention is directed toward their current activity. High focus means that a person is concentrating on the activity rather than attending to unrelated thoughts or stimuli."),
+    'effort': ('Mental Workload', "Mental workload refers to the extent to which a person's mental resources are occupied by their current activity. High mental workload means that the activity places considerable demands on their cognitive resources."),
     'mental_fatigue': ('Mental Fatigue', 'Mental fatigue is the feeling of mental tiredness that can build up after sustained mental effort. Higher values mean greater mental fatigue.'),
-    'relaxation': ('Relaxation', 'Relaxation means feeling calm and at ease, with little mental or physical tension.'),
+    'relaxation': ('Relaxation', 'Relaxation refers to the extent to which a person feels mentally calm and at ease. High relaxation means that a person experiences little mental tension or agitation.'),
     'stress': ('Stress', 'The degree to which you feel that the demands of your work strain your ability to cope. Higher values indicate greater stress.'),
     'drowsiness': ('Drowsiness', 'Drowsiness means feeling sleepy and having difficulty staying awake.'),
 }
