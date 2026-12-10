@@ -3,6 +3,7 @@ import math
 import random
 import hashlib
 from collections import Counter
+from urllib.parse import urlencode
 from os import environ
 from otree.api import *
 from otree.database import db
@@ -117,13 +118,14 @@ def assign_balanced_order(player):
 
 def vars_for_admin_report(subsession):
     session = subsession.session
+    wide_export_url = '/ExportWide?' + urlencode(dict(session_code=session.code, format='csv_bom'))
     if not session.config.get('balanced'):
-        return dict(allocation_rows=[])
+        return dict(allocation_rows=[], wide_export_url=wide_export_url)
     people = session.get_participants()
     starts = Counter(tuple(person.vars.get('assigned_state_order') or ()) for person in people)
     finishes = Counter(tuple(person.vars.get('assigned_state_order') or ()) for person in people
                        if person.vars.get('finished'))
-    return dict(allocation_rows=[
+    return dict(wide_export_url=wide_export_url, allocation_rows=[
         dict(order=' → '.join(DIMENSIONS[key][0] for key in order),
              assigned=starts[order], completed=finishes[order])
         for pair in balanced_pairs(session.config['balanced_state_pairs']) for order in (pair, pair[::-1])
