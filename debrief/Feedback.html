@@ -1,3 +1,11 @@
 {{ extends 'global/Page.html' }}
 {{ block title }}Your experience{{ endblock }}
-{{ block content }}{{ formfields }}{{ next_button }}{{ endblock }}
+{{ block content }}
+{{ formfield 'difficulty' }}
+{{ formfield 'intuitiveness' }}
+{{ formfield 'strategy' }}
+{{ include 'global/PrivacyTextHint.html' }}
+{{ formfield 'technical' }}
+{{ include 'global/PrivacyTextHint.html' }}
+{{ next_button }}
+{{ endblock }}

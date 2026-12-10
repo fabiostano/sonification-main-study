@@ -9,6 +9,7 @@
     <p><label for="id_state_sound_description">If you could represent {{ state_label }} with any sound, what would it sound like to you?</label></p>
     <p>Please describe it in your own words. (Optional)</p>
     {{ formfield 'state_sound_description' label='' }}
+    {{ include 'global/PrivacyTextHint.html' }}
 </div>
 <div class="comparison-next">{{ next_button }}</div>
 {{ endblock }}
