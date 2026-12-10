@@ -1,0 +1,14 @@
+{{ extends 'global/Page.html' }}
+{{ block title }}Your impressions of {{ state_label }}{{ endblock }}
+{{ block content }}
+<fieldset class="rating-question">
+    <legend>Thinking about the sounds you just heard, how clear was your sense or intuition of which sound changes would signal more or less {{ state_label }}?</legend>
+    <div class="segmented-scale five-options">{{ formfield 'state_clarity' label='' }}</div>
+</fieldset>
+<div class="rating-question">
+    <p><label for="id_state_sound_description">If you could represent {{ state_label }} with any sound, what would it sound like to you?</label></p>
+    <p>Please describe it in your own words. (Optional)</p>
+    {{ formfield 'state_sound_description' label='' }}
+</div>
+<div class="comparison-next">{{ next_button }}</div>
+{{ endblock }}

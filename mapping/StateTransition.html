@@ -1,0 +1,10 @@
+{{ extends 'global/Page.html' }}
+{{ block title }}Next state · {{ state_label }}{{ endblock }}
+{{ block content }}
+<div class="context-note">
+    <h2>Definition of {{ state_label }}</h2>
+    <p>{{ definition }}</p>
+    <p>In the next set of comparisons, rate how much {{ state_label }} each Comparison conveys to you. The Reference is again set to 100.</p>
+</div>
+<div class="comparison-next">{{ next_button }}</div>
+{{ endblock }}

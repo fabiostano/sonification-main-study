@@ -138,7 +138,7 @@ EXPORT_FIELDS = ['trial_index', 'kind', 'block_order', 'sequence_position', 'com
     'parameter_definition', 'level_index', 'reference_id', 'reference_audio', 'reference_x',
     'reference_value', 'magnitude_estimate', 'attention_pass', 'trial_completed', 'repeat_of_trial_index',
     'reference_plays', 'stimulus_plays', 'reference_listen_time_s', 'comparison_listen_time_s',
-    'response_ms', 'manifest_version', 'manifest_hash',
+    'response_ms', 'state_clarity', 'state_sound_description', 'manifest_version', 'manifest_hash',
     'is_mock', 'is_demo']
 PROFILE_FIELDS = ['age', 'gender', 'musical_years', 'listening_device', 'browser_info',
                   'browser_audio_output', 'headphone_screen_answers', 'headphone_screen_correct_answers',

@@ -32,6 +32,11 @@ class Player(BasePlayer):
     response_ms = models.FloatField(initial=0, min=0)
     reference_listen_time_s = models.FloatField(blank=True, min=0)
     comparison_listen_time_s = models.FloatField(blank=True, min=0)
+    state_clarity = models.IntegerField(choices=[
+        [1, '1 — Not at all clear'], [2, '2 — Slightly clear'], [3, '3 — Moderately clear'],
+        [4, '4 — Very clear'], [5, '5 — Extremely clear'],
+    ], widget=widgets.RadioSelect)
+    state_sound_description = models.LongStringField(blank=True)
 
 
 def magnitude_estimate_error_message(player, value):
@@ -117,6 +122,35 @@ class Attention(Page):
         player.trial_completed = True
 
 
+class StateFeedback(Page):
+    form_model = 'player'
+    form_fields = ['state_clarity', 'state_sound_description']
+
+    @staticmethod
+    def is_displayed(player):
+        if not eligible(player):
+            return False
+        schedule = player.participant.schedule
+        return (player.round_number == len(schedule) or
+                trial(player)['state_order'] != schedule[player.round_number]['state_order'])
+
+    @staticmethod
+    def vars_for_template(player):
+        return dict(state_label=DIMENSIONS[trial(player)['dimension']][0])
+
+
+class StateTransition(Page):
+    @staticmethod
+    def is_displayed(player):
+        return StateFeedback.is_displayed(player) and player.round_number < len(player.participant.schedule)
+
+    @staticmethod
+    def vars_for_template(player):
+        next_trial = player.participant.schedule[player.round_number]
+        label, definition = DIMENSIONS[next_trial['dimension']]
+        return dict(state_label=label, definition=definition)
+
+
 def custom_export(players):
     yield CSV_FIELDS
     for p in players:
@@ -131,10 +165,11 @@ def custom_export(players):
             base_id=manifest.get('base_id', ''), manifest_version=manifest.get('version', ''),
             manifest_hash=p.session.manifest_hash, is_mock=False, is_demo=p.session.config.get('demo', False))
         for key in ['magnitude_estimate', 'attention_pass', 'trial_completed', 'reference_plays', 'stimulus_plays',
-                    'reference_listen_time_s', 'comparison_listen_time_s', 'response_ms']:
+                    'reference_listen_time_s', 'comparison_listen_time_s', 'response_ms',
+                    'state_clarity', 'state_sound_description']:
             t[key] = p.field_maybe_none(key)
         t.update(p.participant.profile or {})
         yield [t.get(key, '') for key in CSV_FIELDS]
 
 
-page_sequence = [Estimate, Attention]
+page_sequence = [Estimate, Attention, StateFeedback, StateTransition]

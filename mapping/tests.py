@@ -1,5 +1,5 @@
 from otree.api import Bot
-from . import Estimate, Attention, trial
+from . import Estimate, Attention, StateFeedback, StateTransition, trial
 from onboarding import eligible
 
 
@@ -19,3 +19,7 @@ class PlayerBot(Bot):
             yield Estimate, dict(magnitude_estimate=100 if t['kind'] == 'reference_check' else 100 * ratio ** .6,
                                  reference_plays=1,stimulus_plays=1,response_ms=17000,
                                  reference_listen_time_s=3.0, comparison_listen_time_s=5.0)
+        if StateFeedback.is_displayed(self.player):
+            yield StateFeedback, dict(state_clarity=4, state_sound_description='A steady sound' if t['state_order']==1 else '')
+        if StateTransition.is_displayed(self.player):
+            yield StateTransition

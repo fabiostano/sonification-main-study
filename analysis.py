@@ -35,7 +35,8 @@ def read_csv(text):
             t = json.loads(source[column])
             t.update(participant_code=source.get('participant.code', ''), participant_label=source.get('participant.label',''), session_code=source.get('session.code', ''))
             for name in ['magnitude_estimate', 'attention_pass', 'trial_completed', 'reference_plays', 'stimulus_plays',
-                         'reference_listen_time_s', 'comparison_listen_time_s', 'response_ms']:
+                         'reference_listen_time_s', 'comparison_listen_time_s', 'response_ms',
+                         'state_clarity', 'state_sound_description']:
                 t[name] = source.get(prefix + name, '')
             # Exported session fields preserve stimulus provenance.
             raw_manifest = source.get('session.manifest')
