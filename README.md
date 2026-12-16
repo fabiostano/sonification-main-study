@@ -45,6 +45,8 @@ The dashboard runs at http://127.0.0.1:8767. Its mock example covers all 15 pair
 
 ## Collection readiness and verification
 
+For an existing Heroku PostgreSQL database, deploy the updated `main-study-v3` branch. The `release` command adds the missing v3 rating columns before the web process starts. It is safe to rerun and preserves recorded responses. Use the existing database to retain previous sessions.
+
 Collection is the default when `MAPPING_DEMO_AUDIO` is unset. It requires an approved stimulus manifest after the pre-test and listening QA. Supply a common reference and the approved endpoints for every dimension. Update units, definitions, values, IDs, filenames and SHA-256 checksums. Preserve audio files used by previous sessions.
 
 The spoken checks use the Microsoft Zira US-English voice at a slower speed. The participant-facing privacy wording, initial listening comprehension check, and playback-duration tracking remain in [TODO.md](TODO.md). Online deployment and Prolific integration remain pending. Before recruitment, configure the supported oTree host with `OTREE_ADMIN_PASSWORD`, `OTREE_SECRET_KEY`, `OTREE_AUTH_LEVEL=STUDY`, and `OTREE_PRODUCTION=1`, and manually test listening, reconnects, and target browsers.
