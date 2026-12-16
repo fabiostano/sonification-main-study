@@ -254,6 +254,7 @@ def custom_export(players):
         t.pop('expected', None)
         manifest = p.session.manifest or {}
         t.update(session_code=p.session.code, participant_code=p.participant.code, participant_label=p.participant.label,
+            prolific_id=p.participant.vars.get('prolific_id', ''),
             base_id=manifest.get('base_id', ''), manifest_version=manifest.get('version', ''),
             manifest_hash=p.session.manifest_hash, is_mock=False, is_demo=p.session.config.get('demo', False))
         for key in ['magnitude_estimate', 'attention_pass', 'trial_completed', 'reference_plays', 'stimulus_plays',

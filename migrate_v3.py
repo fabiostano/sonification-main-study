@@ -1,4 +1,4 @@
-"""Add the v3 rating fields to an existing oTree PostgreSQL database."""
+"""Add v3 fields to an existing oTree PostgreSQL database."""
 
 from contextlib import closing
 from os import environ
@@ -16,6 +16,10 @@ ALTER TABLE IF EXISTS mapping_player
     ADD COLUMN IF NOT EXISTS questionnaire_attention_answer integer
 """
 
+ADD_PROLIFIC_ID = """
+ALTER TABLE IF EXISTS onboarding_player ADD COLUMN IF NOT EXISTS prolific_id varchar(64)
+"""
+
 
 def main():
     database_url = environ.get('DATABASE_URL')
@@ -29,8 +33,9 @@ def main():
         cursor.execute("SET LOCAL lock_timeout = '10s'")
         # A fresh database gets the full schema when oTree starts.
         cursor.execute(ADD_V3_RATINGS)
+        cursor.execute(ADD_PROLIFIC_ID)
 
-    print('Checked PostgreSQL schema for the v3 state ratings.')
+    print('Checked PostgreSQL schema for v3 ratings and Prolific IDs.')
 
 
 if __name__ == '__main__':

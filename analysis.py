@@ -10,7 +10,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import numpy as np
 from design import DESIGN_VERSION, DIMENSIONS, ACOUSTICS, ENDPOINTS, N_ESTIMATES, STATE_PAIRS
-from design import STATE_FEEDBACK_FIELDS, state_key
+from design import PROLIFIC_ID_PATTERN, STATE_FEEDBACK_FIELDS, state_key
 
 
 def truth(value):
@@ -35,6 +35,9 @@ def read_csv(text):
             prefix = column[:-len('trial_json')]
             t = json.loads(source[column])
             t.update(participant_code=source.get('participant.code', ''), participant_label=source.get('participant.label',''), session_code=source.get('session.code', ''))
+            label = t['participant_label'] or ''
+            t['prolific_id'] = source.get('participant.prolific_id') or (
+                label if PROLIFIC_ID_PATTERN.fullmatch(label) else '')
             for name in ['magnitude_estimate', 'attention_pass', 'trial_completed', 'reference_plays', 'stimulus_plays',
                          'reference_listen_time_s', 'comparison_listen_time_s', 'response_ms',
                          *STATE_FEEDBACK_FIELDS]:

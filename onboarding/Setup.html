@@ -1,6 +1,7 @@
 {{ extends 'global/Page.html' }}
 {{ block title }}Set up your listening{{ endblock }}
 {{ block content }}
+{{ formfield 'prolific_id' }}
 <p>Use headphones and choose a quiet place. Start at low volume, play the example, and adjust to a comfortable level. Keep the same headphones and volume throughout the task.</p>
 {{ include 'onboarding/VolumeCheck.html' }}
 {{ formfield 'musical_years' }}{{ formfield 'listening_device' }}{{ formfield 'audio_ok' }}

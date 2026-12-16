@@ -12,8 +12,15 @@ class PlayerBot(Bot):
             return
         device = 'Headphones' if number == 1 else 'External high-quality speakers'
         assert RBD_REFERENCE_AUDIO in self.html and 'amb_1' not in self.html
-        yield Setup, dict(musical_years=2,listening_device=device,browser_info='oTree bot',
-                          browser_audio_output='unavailable',audio_ok=True)
+        assert 'Your Prolific ID' in self.html
+        setup = dict(musical_years=2, listening_device=device, browser_info='oTree bot',
+                     browser_audio_output='unavailable', audio_ok=True)
+        if not self.session.config.get('demo'):
+            yield SubmissionMustFail(Setup, dict(setup, prolific_id=''), error_fields=['prolific_id'])
+        yield SubmissionMustFail(Setup, dict(setup, prolific_id='too-short'), error_fields=['prolific_id'])
+        prolific_id = f'{number:024d}'
+        yield Setup, dict(setup, prolific_id=f' {prolific_id} ')
+        assert self.player.participant.prolific_id == prolific_id
         if number != 1:
             assert RBD_REFERENCE_AUDIO in self.html and 'amb_1' not in self.html
             yield EquipmentCorrection, dict(equipment_confirmation='unavailable' if number == 4 else 'headphones',

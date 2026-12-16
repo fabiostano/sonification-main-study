@@ -1,5 +1,5 @@
 from otree.api import *
-from design import DIMENSIONS, state_key
+from design import DIMENSIONS, PROLIFIC_ID_PATTERN, state_key
 from .headphone_screen import TRIAL_COUNT, correct_answers, huggins_order, trial_order
 
 
@@ -28,6 +28,8 @@ class Group(BaseGroup):
 
 class Player(BasePlayer):
     consent = models.BooleanField(choices=[[True, 'I agree'], [False, 'I do not agree']], widget=widgets.RadioSelect)
+    prolific_id = models.StringField(blank=True, max_length=64, label='Your Prolific ID',
+                                     help_text='Enter the 24-character ID shown in your Prolific account.')
     age = models.IntegerField(min=18, max=120)
     gender = models.StringField(blank=True, label='Gender (optional; you may leave blank)')
     musical_years = models.FloatField(min=0, max=100, label='Years of musical training or practice (0 if none)')
@@ -50,6 +52,14 @@ def audio_ok_error_message(player, value):
         return 'Please resolve audio playback before continuing.'
 
 
+def prolific_id_error_message(player, value):
+    prolific_id = (value or '').strip()
+    if not prolific_id and player.session.config.get('demo'):
+        return
+    if not PROLIFIC_ID_PATTERN.fullmatch(prolific_id):
+        return 'Please enter your 24-character Prolific ID using letters and numbers.'
+
+
 def practice_error_message(player, value):
     if value != 300:
         return 'Enter 300. Three times the Reference level of 100 is 3 × 100 = 300.'
@@ -63,11 +73,13 @@ class Consent(Page):
     def before_next_page(player, timeout_happened):
         if not player.consent:
             player.participant.profile = dict(screening_outcome='declined')
+        elif PROLIFIC_ID_PATTERN.fullmatch(player.participant.label or ''):
+            player.prolific_id = player.participant.label
 
 
 class Setup(Page):
     form_model = 'player'
-    form_fields = ['musical_years', 'listening_device', 'browser_info', 'browser_audio_output', 'audio_ok']
+    form_fields = ['prolific_id', 'musical_years', 'listening_device', 'browser_info', 'browser_audio_output', 'audio_ok']
     is_displayed = staticmethod(eligible)
 
     @staticmethod
@@ -76,6 +88,10 @@ class Setup(Page):
 
     @staticmethod
     def before_next_page(player, timeout_happened):
+        player.prolific_id = (player.field_maybe_none('prolific_id') or '').strip()
+        player.participant.prolific_id = player.prolific_id
+        if player.prolific_id and not player.participant.label:
+            player.participant.label = player.prolific_id
         player.participant.profile = {key: player.field_maybe_none(key) for key in
                                       ['musical_years', 'listening_device', 'browser_info', 'browser_audio_output']}
 

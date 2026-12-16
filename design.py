@@ -3,10 +3,12 @@ import hashlib
 import json
 import math
 import random
+import re
 from itertools import combinations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+PROLIFIC_ID_PATTERN = re.compile(r'[A-Za-z0-9]{24}')
 DIMENSIONS = {
     'focus': ('Focus', "Focus refers to the extent to which a person's attention is directed toward their current activity. High focus means that a person is concentrating on the activity rather than attending to unrelated thoughts or stimuli."),
     'workload': ('Mental Workload', "Mental workload refers to the extent to which a person's mental resources are occupied by their current activity. High mental workload means that the activity places considerable demands on their cognitive resources."),
@@ -200,5 +202,5 @@ EXPORT_FIELDS = ['trial_index', 'kind', 'block_order', 'sequence_position', 'com
 PROFILE_FIELDS = ['age', 'gender', 'musical_years', 'listening_device', 'browser_info',
                   'browser_audio_output', 'headphone_screen_answers', 'headphone_screen_correct_answers',
                   'headphone_screen_score', 'headphone_screen_trial_count',
-                  'huggins_pitch_answer', 'huggins_pitch_target', 'huggins_pitch_correct']
+                  'huggins_pitch_answer', 'huggins_pitch_target', 'huggins_pitch_correct', 'prolific_id']
 CSV_FIELDS = ['session_code', 'participant_code', 'participant_label'] + EXPORT_FIELDS + PROFILE_FIELDS
