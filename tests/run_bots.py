@@ -9,13 +9,15 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from settings import SESSION_CONFIGS
-from design import N_ROUNDS
+from design import comparison_count, load_manifest
 from analysis import analyze, read_csv
 
 
 def main():
     output = ROOT / 'outputs' / 'reference-check-bots'
     demo_manifest = os.environ.get('MAPPING_DEMO_MANIFEST')
+    manifest = load_manifest(demo_manifest)
+    n_rounds = comparison_count(manifest) + len(manifest['attention_checks'])
     output.mkdir(parents=True, exist_ok=True)
     cli = [sys.executable, '-c', 'from otree.main import execute_from_command_line; execute_from_command_line()']
     for config in (config for config in SESSION_CONFIGS if not config.get('balanced')):
@@ -43,7 +45,7 @@ def main():
                 rows = read_csv((export_dir / filename).read_text(encoding='utf-8-sig'))
                 result = analyze(rows)
                 assert result['participants'] == 2
-                assert result['trials'] == 2 * N_ROUNDS
+                assert result['trials'] == 2 * n_rounds
                 assert len(result['individual']) == 20
                 assert not result['exclusions']
                 if demo_manifest:
@@ -58,7 +60,7 @@ def main():
                 assert sorted(first_states.values()) == sorted(pair)
                 results.append(sorted((r['participant'], r['mapping_id'], r['m']) for r in result['individual']))
             assert results[0] == results[1] == results[2]
-            print(f"PASS {' + '.join(pair)}: 2 participants, {2 * N_ROUNDS} trials, 20 fits; exports agree", flush=True)
+            print(f"PASS {' + '.join(pair)}: 2 participants, {2 * n_rounds} trials, 20 fits; exports agree", flush=True)
     return 0
 
 

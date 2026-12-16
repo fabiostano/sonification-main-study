@@ -14,11 +14,7 @@
         <div class="me-comparison-controls">
             <div class="me-drag-grip" aria-hidden="true"></div>
             <fieldset class="numeric-response me-value" {{ if not tutorial }}data-estimate-gate disabled{{ endif }}>
-                {{ if tutorial }}
-                <input class="form-control" type="number" aria-label="Example estimate" placeholder="Estimate" inputmode="decimal">
-                {{ else }}
                 {{ formfield estimate_field }}
-                {{ endif }}
             </fieldset>
             <div class="audio-card me-comparison-sound" data-playback-field="stimulus_plays">
                 {{ with sound_file = audio_b }}{{ with sound_label = 'Comparison' }}
@@ -30,7 +26,9 @@
     <p class="me-help" id="estimate-help">Drag the slider or the Comparison box to choose a value between 20 and 500, or type your estimate directly.</p>
     {{ if not tutorial }}
     <p class="playback-hint help-copy" data-playback-hint role="status">{{ playback_instruction }}</p>
+    {{ if not comparison_attention }}
     <p class="me-help"><em>If both sounds have the same perceived {{ estimate_dimension.lower }}, enter {{ reference_magnitude }}.</em></p>
+    {{ endif }}
     <input type="hidden" name="reference_plays" value="0">
     <input type="hidden" name="stimulus_plays" value="0">
     {{ endif }}

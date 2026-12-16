@@ -3,14 +3,13 @@ from design import DIMENSIONS, state_key
 from .headphone_screen import TRIAL_COUNT, correct_answers, huggins_order, trial_order
 
 
+RBD_REFERENCE_AUDIO = 'stimuli/resonant-v2/b5edfebcb7dc036b23c121e4.wav'
+RBD_PITCH_LOW_AUDIO = 'stimuli/resonant-v2/727fc18283466b9c07eca242.wav'
+
+
 def eligible(player):
     profile = player.participant.profile or {}
     return profile.get('screening_outcome') not in ('declined', 'equipment_ineligible', 'headphone_check_failed')
-
-
-def volume_audio(player):
-    axis = player.session.manifest['axes']['pitch']
-    return axis['levels'][axis['reference_index']]['audio']
 
 
 class C(BaseConstants):
@@ -52,8 +51,8 @@ def audio_ok_error_message(player, value):
 
 
 def practice_error_message(player, value):
-    if value != 200:
-        return 'Think about how to express twice the reference amount of 100, then try again.'
+    if value != 300:
+        return 'Enter 300. Three times the Reference level of 100 is 3 × 100 = 300.'
 
 
 class Consent(Page):
@@ -73,7 +72,7 @@ class Setup(Page):
 
     @staticmethod
     def vars_for_template(player):
-        return dict(volume_audio=volume_audio(player))
+        return dict(volume_audio=RBD_REFERENCE_AUDIO)
 
     @staticmethod
     def before_next_page(player, timeout_happened):
@@ -91,7 +90,7 @@ class EquipmentCorrection(Page):
 
     @staticmethod
     def vars_for_template(player):
-        return dict(volume_audio=volume_audio(player))
+        return dict(volume_audio=RBD_REFERENCE_AUDIO)
 
     @staticmethod
     def before_next_page(player, timeout_happened):
@@ -155,9 +154,8 @@ class Practice(Page):
     def vars_for_template(player):
         estimates = [trial for trial in player.participant.schedule if trial['kind'] == 'estimate']
         label, definition = DIMENSIONS[state_key(estimates[0]['dimension'])]
-        return dict(label=label, definition=definition, tutorial=True,
-                    audio_a='stimuli/tutorial/amb_1-reference.wav',
-                    audio_b='stimuli/tutorial/amb_1-pitch-low.wav')
+        return dict(state=label.lower(), definition=definition, tutorial=True,
+                    audio_a=RBD_REFERENCE_AUDIO, audio_b=RBD_PITCH_LOW_AUDIO)
 
 
 page_sequence = [Consent, Setup, EquipmentCorrection, HeadphoneScreen, Practice]

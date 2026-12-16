@@ -17,6 +17,7 @@ DIMENSIONS = {
 }
 ACOUSTICS = ['pitch', 'brightness', 'roughness', 'noisiness', 'pulse_frequency']
 STATE_PAIRS = tuple(combinations(DIMENSIONS, 2))
+INITIAL_STATE_PAIR = ('focus', 'stress')
 DESIGN_VERSION = 'paired-state-endpoints-v2'
 REFERENCE_INDEX = 2
 N_LEVELS = 5
@@ -26,7 +27,7 @@ ENDPOINTS = (0, 2)
 N_BLOCKS = 2 * len(ACOUSTICS)
 ATTENTION_AFTER_BLOCKS = (4, 8)
 N_COMPARISONS = N_BLOCKS * N_ESTIMATES + 2
-N_ROUNDS = N_COMPARISONS + len(ATTENTION_AFTER_BLOCKS)
+N_ROUNDS = N_COMPARISONS + 3  # Two comparison checks and one spoken check in the current protocol.
 
 
 def state_key(key):
@@ -46,11 +47,11 @@ def canonical_pair(states):
 def balanced_pairs(value):
     try:
         pairs = tuple(canonical_pair([key.strip() for key in item.split('+')]) for item in value.split(','))
-        if len(pairs) == 3 and len(set(pairs)) == 3:
+        if len(pairs) in (1, 3) and len(set(pairs)) == len(pairs):
             return pairs
     except ValueError:
         pass
-    raise ValueError('Enter exactly three distinct pairs in balanced_state_pairs, separated by commas. '
+    raise ValueError('Enter one pair or three distinct comma-separated pairs in balanced_state_pairs. '
                      'Use + between the two state keys in each pair.')
 
 
@@ -77,8 +78,14 @@ def load_manifest(path=None, require_audio=True, production=False):
     if len(set(references)) != 1:
         raise ValueError('All axes must use the same base reference audio.')
     assets = [axis['levels'][i] for axis in axes for i in (0, axis['reference_index'], -1)] + manifest['attention_checks']
-    if len(manifest['attention_checks']) != 2:
-        raise ValueError('Exactly two separate spoken attention checks are required.')
+    if len(manifest['attention_checks']) not in (1, 2):
+        raise ValueError('A manifest needs one spoken check, or two for the earlier protocol.')
+    if 'comparison_attention_target' in manifest and (
+            manifest['comparison_attention_target'] != 500 or len(manifest['attention_checks']) != 1):
+        raise ValueError('Comparison attention checks require a target of 500 and one spoken check.')
+    questionnaire_target = manifest.get('questionnaire_attention_target', 4)
+    if type(questionnaire_target) is not int or questionnaire_target not in range(1, 8):
+        raise ValueError('The questionnaire attention target must be an integer from 1 to 7.')
     for asset in assets:
         path = (ROOT / '_static' / asset['audio']).resolve()
         if not path.is_relative_to((ROOT / '_static').resolve()):
@@ -95,7 +102,11 @@ def digest(manifest):
     return hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
 
 
-def schedule(manifest, participant_index, rng=None, cognitive_states=STATE_PAIRS[0]):
+def comparison_count(manifest):
+    return N_COMPARISONS + (2 if 'comparison_attention_target' in manifest else 0)
+
+
+def schedule(manifest, participant_index, rng=None, cognitive_states=INITIAL_STATE_PAIR):
     rng = rng or random.SystemRandom()
     pair = canonical_pair(cognitive_states)
     presented = pair[::-1] if participant_index % 2 else pair
@@ -105,6 +116,10 @@ def schedule(manifest, participant_index, rng=None, cognitive_states=STATE_PAIRS
         rng.shuffle(acoustics)
         blocks.extend((state_order, state, acoustic) for acoustic in acoustics)
     repeat_after = {rng.randint(2, 4), len(ACOUSTICS) + rng.randint(2, 4)}
+    spoken_checks = dict(zip(ATTENTION_AFTER_BLOCKS, manifest['attention_checks']))
+    use_questionnaire_checks = len(spoken_checks) == 1
+    questionnaire_target = manifest.get('questionnaire_attention_target', 4)
+    comparison_target = manifest.get('comparison_attention_target')
     trials = []
     for block, (state_order, dimension, acoustic) in enumerate(blocks, 1):
         axis = manifest['axes'][acoustic]
@@ -132,10 +147,19 @@ def schedule(manifest, participant_index, rng=None, cognitive_states=STATE_PAIRS
                                audio=ref['audio'], physical_value=ref['physical_value'], level_index=1,
                                reference_id=ref['stimulus_id'], reference_audio=ref['audio'],
                                reference_x=ref['physical_value'], reference_value=100, expected=100))
-        if block in ATTENTION_AFTER_BLOCKS:
-            check = manifest['attention_checks'][ATTENTION_AFTER_BLOCKS.index(block)]
+        if block in spoken_checks:
+            check = spoken_checks[block]
             trials.append(dict(kind='attention', block_order=block, sequence_position=N_PRESENTED_LEVELS, state_order=state_order,
                                dimension=dimension, audio=check['audio'], expected=check['answer'], mapping_id='attention'))
+        if comparison_target is not None and block % len(ACOUSTICS) == 3:
+            trials.append(dict(kind='comparison_attention', block_order=block,
+                               sequence_position=trials[-1]['sequence_position'] + 1,
+                               state_order=state_order, dimension=dimension, mapping_id='comparison_attention',
+                               stimulus_id=ref['stimulus_id'], reference_id=ref['stimulus_id'],
+                               audio=ref['audio'], reference_audio=ref['audio'], reference_value=100,
+                               comparison_attention_expected=comparison_target))
+        if use_questionnaire_checks and block % len(ACOUSTICS) == 0:
+            trials[-1]['questionnaire_attention_expected'] = questionnaire_target
     comparison_number = 0
     for i, trial in enumerate(trials, 1):
         trial['trial_index'] = i
@@ -149,13 +173,20 @@ def schedule(manifest, participant_index, rng=None, cognitive_states=STATE_PAIRS
 
 
 STATE_DIFFERENTIALS = (
-    ('state_valence', 'Valence', 'Unpleasant', 'Pleasant'),
-    ('state_activation', 'Activation', 'Mentally inactive', 'Mentally active'),
-    ('state_desirability', 'Desirability', 'Undesirable', 'Desirable'),
-    ('state_usefulness', 'Usefulness', 'Unhelpful', 'Helpful'),
-    ('state_controllability', 'Controllability', 'Difficult to control', 'Easy to control'),
+    ('bodily_salience', 'How strongly do you feel it in your body?', 'Not at all', 'Extremely strongly'),
+    ('mental_salience', 'How strongly do you feel it in your mind?', 'Not at all', 'Extremely strongly'),
+    ('valence', 'How pleasant does it feel?', 'Extremely unpleasant', 'Extremely pleasant'),
+    ('controllability', 'How much can you control it?', 'Not at all', 'Completely'),
+    ('arousal', 'How wide awake, alert, or activated do you feel when experiencing it?',
+     'Extreme sleepiness', 'Extremely high arousal'),
+    ('desired_intensity', 'How much would you ideally like to experience it on average?',
+     'Not at all', 'An extreme amount'),
+    ('usefulness', 'How useful is experiencing it to you?', 'Not at all useful', 'Extremely useful'),
 )
-STATE_FEEDBACK_FIELDS = ['state_clarity', 'state_sound_description', *(row[0] for row in STATE_DIFFERENTIALS)]
+STATE_RATING_FIELDS = ['state_clarity', *(row[0] for row in STATE_DIFFERENTIALS)]
+STATE_FEEDBACK_FIELDS = [*STATE_RATING_FIELDS, 'questionnaire_attention_answer',
+                         'state_sound_description', 'state_valence', 'state_activation',
+                         'state_desirability', 'state_usefulness', 'state_controllability']
 
 EXPORT_FIELDS = ['trial_index', 'kind', 'block_order', 'sequence_position', 'comparison_number', 'mapping_id',
     'design_version', 'cognitive_state', 'state_pair', 'state_order', 'treatment_order', 'n_levels', 'n_estimates',
@@ -163,7 +194,8 @@ EXPORT_FIELDS = ['trial_index', 'kind', 'block_order', 'sequence_position', 'com
     'parameter_definition', 'level_index', 'reference_id', 'reference_audio', 'reference_x',
     'reference_value', 'magnitude_estimate', 'attention_pass', 'trial_completed', 'repeat_of_trial_index',
     'reference_plays', 'stimulus_plays', 'reference_listen_time_s', 'comparison_listen_time_s',
-    'response_ms', *STATE_FEEDBACK_FIELDS, 'manifest_version', 'manifest_hash',
+    'response_ms', *STATE_FEEDBACK_FIELDS, 'questionnaire_attention_expected', 'comparison_attention_expected',
+    'manifest_version', 'manifest_hash',
     'is_mock', 'is_demo']
 PROFILE_FIELDS = ['age', 'gender', 'musical_years', 'listening_device', 'browser_info',
                   'browser_audio_output', 'headphone_screen_answers', 'headphone_screen_correct_answers',

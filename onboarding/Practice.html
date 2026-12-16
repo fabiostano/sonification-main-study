@@ -1,37 +1,31 @@
 {{ extends 'global/Page.html' }}
-{{ block title }}Instructions{{ endblock }}
+{{ block title }}What does {{ state }} sound like?{{ endblock }}
 {{ block content }}
 <div id="comparison-tutorial">
-    <div class="context-note" data-tutorial-step>
-        <h2>Imagine a device that turns {{ label }} into sound</h2>
-        <p>Imagine a device that measures how much {{ label }} you feel and plays a sound based on that level. We want to know what you think different levels of {{ label }} would sound like.</p>
-        <p>There are no right or wrong answers when judging the sounds. We’re interested in your own impression.</p>
-        <h3>Definition of {{ label }}</h3>
+    <div class="context-note">
         <p>{{ definition }}</p>
-        <p>In each round you will need to listen to two sounds, as you can see in the example below. The Reference represents a level of <strong>100</strong>. If in your opinion the Comparison conveys more {{ label }}, enter a number above 100. If it conveys less, enter a number below 100. If it conveys the same amount, enter 100.</p>
-        <p>Click the blue <strong>Reference</strong> and <strong>Comparison</strong> buttons to play the two sounds.</p>
+        <p><strong>Sounds can be used to communicate a person's current level of {{ state }}. This could be your own {{ state }} or someone else's.</strong></p>
+        <p>In each round, you will hear two sounds. Your task is to estimate how much {{ state }} each sound represents.</p>
+        <p>The <strong>Reference</strong> sound always represents a {{ state }} level of <strong>100</strong>.</p>
+        <p>Judge how much {{ state }} the <strong>Comparison</strong> sound represents relative to the Reference.</p>
+        <p>For example, if in your opinion the Comparison represents …</p>
+        <ul class="instructions-list">
+            <li><strong>Half as much {{ state }}</strong>, enter <strong>50</strong>.</li>
+            <li><strong>The same amount of {{ state }}</strong>, enter <strong>100</strong>.</li>
+            <li><strong>Twice as much {{ state }}</strong>, enter <strong>200</strong>.</li>
+        </ul>
+        <p>There are no right or wrong answers. Trust your intuition.</p>
     </div>
-    <div class="context-note" data-tutorial-step data-target="300" hidden>
-        <h2>Practice Example 1</h2>
-        <p>If in your opinion the Comparison represents three times as much {{ label }} as the Reference, enter <strong>300</strong> (100 × 3 = 300). Try entering 300 with the slider or the estimate box. This example is for practicing the controls.</p>
+    <div class="context-note">
+        <h2>Practice round</h2>
+        <p>Click <strong>Reference</strong> and <strong>Comparison</strong> to play each sound. Click the same button again to pause or resume it. Take as much time as you need and replay either sound as often as you like.</p>
+        <p>For this practice round, pretend the Comparison represents <strong>three times as much {{ state }}</strong> as the Reference. Use the slider or type your estimate in the box.</p>
     </div>
-    <div class="context-note" data-tutorial-step data-target="50" hidden>
-        <h2>Practice Example 2</h2>
-        <p>If in your opinion the Comparison represents half as much {{ label }} as the Reference, enter <strong>50</strong> (100 ÷ 2 = 50). Try entering 50 using the same controls.</p>
-    </div>
-    <div class="context-note" data-tutorial-step {{ if not form.practice.errors }}hidden{{ endif }}>
-        <h2>Understanding question</h2>
-        <p>What number should you enter if in your opinion the Comparison represents twice as much {{ label }} as the Reference?</p>
-        {{ formfield 'practice' }}
-    </div>
-    <div data-tutorial-preview>
-        {{ with reference_magnitude = 100 }}{{ include 'global/AudioPair.html' }}{{ endwith }}
-    </div>
-    <div class="comparison-next d-flex justify-content-center gap-2">
-        <button type="button" class="btn btn-outline-secondary" data-tutorial-back hidden>Back</button>
-        <button type="button" class="btn btn-primary" data-tutorial-next>Next</button>
-        <button type="submit" class="btn btn-primary" hidden>Begin comparisons</button>
+    {{ with estimate_field = 'practice' }}{{ with reference_magnitude = 100 }}
+    {{ include 'global/AudioPair.html' }}
+    {{ endwith }}{{ endwith }}
+    <div class="comparison-next">
+        <button type="submit" class="btn btn-primary">Begin comparisons</button>
     </div>
 </div>
-<script src="{{ static 'global/comparison-tutorial.js' }}" defer></script>
 {{ endblock }}

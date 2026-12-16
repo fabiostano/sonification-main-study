@@ -1,9 +1,13 @@
 from os import environ
-from design import DIMENSIONS, STATE_PAIRS
+from design import DIMENSIONS, INITIAL_STATE_PAIR, STATE_PAIRS
 
 DEMO_AUDIO = environ.get('MAPPING_DEMO_AUDIO') == '1'
 
-SESSION_CONFIGS = [
+SESSION_CONFIGS = [dict(
+    name='mapping_balanced', display_name='Balanced study',
+    num_demo_participants=6, app_sequence=['onboarding', 'mapping', 'debrief'], demo=DEMO_AUDIO,
+    balanced=True, balanced_state_pairs=environ.get('MAPPING_BALANCED_STATE_PAIRS', '+'.join(INITIAL_STATE_PAIR)),
+)] + [
     dict(name=f'mapping_{first}__{second}',
          display_name=f'{order:02}. {DIMENSIONS[first][0]} + {DIMENSIONS[second][0]}',
          num_demo_participants=2,
@@ -11,12 +15,6 @@ SESSION_CONFIGS = [
          cognitive_states=[first, second])
     for order, (first, second) in enumerate(STATE_PAIRS, 1)
 ]
-SESSION_CONFIGS.append(dict(
-    name='mapping_balanced', display_name='Balanced study · three state pairs',
-    num_demo_participants=6, app_sequence=['onboarding', 'mapping', 'debrief'], demo=DEMO_AUDIO,
-    balanced=True, balanced_state_pairs=environ.get(
-        'MAPPING_BALANCED_STATE_PAIRS', 'focus+workload,focus+relaxation,workload+relaxation'),
-))
 SESSION_CONFIG_DEFAULTS = dict(real_world_currency_per_point=0, participation_fee=0, doc='',
                                prolific_completion_code=environ.get('MAPPING_PROLIFIC_COMPLETION_CODE', ''),
                                prolific_equipment_code=environ.get('MAPPING_PROLIFIC_EQUIPMENT_CODE', ''),

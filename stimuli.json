@@ -1,33 +1,35 @@
 {
-  "version": "main-study-explorer-v2-2026-12-09-brightness-half-noise",
+  "version": "main-study-amb_1-explorer-v2-2026-12-09-brightness-half-noise-attention-500-1",
   "status": "approved",
-  "base_id": "resonant_body_drone",
+  "base_id": "amb_1",
   "duration_s": 12,
   "source_pretest_manifest_sha256": "f560801fcbf4920fa45a4f294e355406363398a3ffc910aa1f53154d51a06518",
   "repeat_condition": "pitch_low",
+  "comparison_attention_target": 500,
+  "questionnaire_attention_target": 1,
   "axes": {
     "pitch": {
       "reference_index": 1,
-      "unit": "Hz",
-      "parameter_definition": "Nominal fundamental after pitch shift",
+      "unit": "ratio",
+      "parameter_definition": "Pitch-shift frequency multiplier relative to the original source",
       "levels": [
         {
-          "stimulus_id": "base_01_v2_pitch_low",
-          "audio": "stimuli/resonant-v2/727fc18283466b9c07eca242.wav",
-          "sha256": "727fc18283466b9c07eca242aefe4865ad36363a961611e64f47f36fd80993ce",
-          "physical_value": 164.81377845643496
+          "stimulus_id": "base_03_v2_pitch_low",
+          "audio": "stimuli/amb_1-v2/c9262453e95106e0ab7885a.wav",
+          "sha256": "c9262453e95106e0ab7885aa8013163dd708fde1b03e5157466bea692f200ebf",
+          "physical_value": 0.7491535384383408
         },
         {
-          "stimulus_id": "base_01_v2_reference",
-          "audio": "stimuli/resonant-v2/b5edfebcb7dc036b23c121e4.wav",
-          "sha256": "b5edfebcb7dc036b23c121e4ca6c4bfb2424986ed8c5e27864c75d03c66bd403",
-          "physical_value": 233.08188075904496
+          "stimulus_id": "base_03_v2_reference",
+          "audio": "stimuli/amb_1-v2/9d824f3e9bee2adf4e38d11.wav",
+          "sha256": "9d824f3e9bee2adf4e38d1162da06ce925206a65ad78faa0125f4d4376a08456",
+          "physical_value": 1.0594630943592953
         },
         {
-          "stimulus_id": "base_01_v2_pitch_high",
-          "audio": "stimuli/resonant-v2/b8c7eef0b853cee125e8aace.wav",
-          "sha256": "b8c7eef0b853cee125e8aace06a54167fc97568c9cf7f2d2bc48d101fcc5bafd",
-          "physical_value": 329.6275569128699
+          "stimulus_id": "base_03_v2_pitch_high",
+          "audio": "stimuli/amb_1-v2/d8489a9ac384f7ccc353162.wav",
+          "sha256": "d8489a9ac384f7ccc353162d13da385ae4681e1918c2c11076d8791fb8e2d205",
+          "physical_value": 1.4983070768766815
         }
       ]
     },
@@ -37,22 +39,22 @@
       "parameter_definition": "Amplitude gain one octave above the tilt pivot",
       "levels": [
         {
-          "stimulus_id": "base_01_v2_brightness_low",
-          "audio": "stimuli/resonant-v2/89cc44f2ba95c925f9ce918d.wav",
-          "sha256": "89cc44f2ba95c925f9ce918d41a9bf1a20d764ff6eb9f771781feb88547e2c30",
-          "physical_value": 0.44668359215096315
+          "stimulus_id": "base_03_v2_brightness_low",
+          "audio": "stimuli/amb_1-v2/33c303f2c5152f245b18080.wav",
+          "sha256": "33c303f2c5152f245b180807444facf0d00a5018be0e020b6764a31976ea589d",
+          "physical_value": 0.5011872336272722
         },
         {
-          "stimulus_id": "base_01_v2_reference",
-          "audio": "stimuli/resonant-v2/b5edfebcb7dc036b23c121e4.wav",
-          "sha256": "b5edfebcb7dc036b23c121e4ca6c4bfb2424986ed8c5e27864c75d03c66bd403",
+          "stimulus_id": "base_03_v2_reference",
+          "audio": "stimuli/amb_1-v2/9d824f3e9bee2adf4e38d11.wav",
+          "sha256": "9d824f3e9bee2adf4e38d1162da06ce925206a65ad78faa0125f4d4376a08456",
           "physical_value": 1.0
         },
         {
-          "stimulus_id": "base_01_v2_brightness_high",
-          "audio": "stimuli/resonant-v2/78dcbd053092828954704e60.wav",
-          "sha256": "78dcbd053092828954704e608caf8989a9f497c31e47ac3aa9cc05ac8f45421b",
-          "physical_value": 2.2387211385683394
+          "stimulus_id": "base_03_v2_brightness_high",
+          "audio": "stimuli/amb_1-v2/42777fed4679444ae1c460e.wav",
+          "sha256": "42777fed4679444ae1c460e577d018987500bb313c3adbe3a3b28d7ec2bcefcd",
+          "physical_value": 1.9952623149688795
         }
       ]
     },
@@ -62,22 +64,22 @@
       "parameter_definition": "70 Hz amplitude modulation depth on the base",
       "levels": [
         {
-          "stimulus_id": "base_01_v2_roughness_low",
-          "audio": "stimuli/resonant-v2/a3421f1d8bf01a7c4119da4b.wav",
-          "sha256": "a3421f1d8bf01a7c4119da4b4a9f324a15d0146bffe808f4c96816ffaac6d521",
-          "physical_value": 0.0
+          "stimulus_id": "base_03_v2_roughness_low",
+          "audio": "stimuli/amb_1-v2/190e2994a8a03f4a5e259e4.wav",
+          "sha256": "190e2994a8a03f4a5e259e4296544a90dfe11390880075431121c0385d4a7983",
+          "physical_value": 0
         },
         {
-          "stimulus_id": "base_01_v2_reference",
-          "audio": "stimuli/resonant-v2/b5edfebcb7dc036b23c121e4.wav",
-          "sha256": "b5edfebcb7dc036b23c121e4ca6c4bfb2424986ed8c5e27864c75d03c66bd403",
+          "stimulus_id": "base_03_v2_reference",
+          "audio": "stimuli/amb_1-v2/9d824f3e9bee2adf4e38d11.wav",
+          "sha256": "9d824f3e9bee2adf4e38d1162da06ce925206a65ad78faa0125f4d4376a08456",
           "physical_value": 0.35
         },
         {
-          "stimulus_id": "base_01_v2_roughness_high",
-          "audio": "stimuli/resonant-v2/36a4eae3ba453038b73d78ba.wav",
-          "sha256": "36a4eae3ba453038b73d78ba83c52e230b96a0cab0f0f3a1db2b2d2dba06c919",
-          "physical_value": 1.0
+          "stimulus_id": "base_03_v2_roughness_high",
+          "audio": "stimuli/amb_1-v2/21dee28d78235d5fc556db0.wav",
+          "sha256": "21dee28d78235d5fc556db07e49fa57fc4d8990fbbfada9446f81b4882906bfe",
+          "physical_value": 1
         }
       ]
     },
@@ -87,22 +89,22 @@
       "parameter_definition": "Added noise-to-base power ratio before tilt and modulation",
       "levels": [
         {
-          "stimulus_id": "base_01_v2_noisiness_low",
-          "audio": "stimuli/resonant-v2/f2af7c080f2f08e184273702.wav",
-          "sha256": "f2af7c080f2f08e184273702d9281edd84c31a1a3b32f8cab6e4796b1a7e5e07",
+          "stimulus_id": "base_03_v2_noisiness_low",
+          "audio": "stimuli/amb_1-v2/0a00f4471d0a04fe233c38e.wav",
+          "sha256": "0a00f4471d0a04fe233c38e4447b1dfc2d6caf3e615147f899f5fecdaefdc4e9",
           "physical_value": 0
         },
         {
-          "stimulus_id": "base_01_v2_reference",
-          "audio": "stimuli/resonant-v2/b5edfebcb7dc036b23c121e4.wav",
-          "sha256": "b5edfebcb7dc036b23c121e4ca6c4bfb2424986ed8c5e27864c75d03c66bd403",
+          "stimulus_id": "base_03_v2_reference",
+          "audio": "stimuli/amb_1-v2/9d824f3e9bee2adf4e38d11.wav",
+          "sha256": "9d824f3e9bee2adf4e38d1162da06ce925206a65ad78faa0125f4d4376a08456",
           "physical_value": 0.01
         },
         {
-          "stimulus_id": "base_01_v2_noisiness_high",
-          "audio": "stimuli/resonant-v2/0a5353e83d3749864634f3dd.wav",
-          "sha256": "0a5353e83d3749864634f3ddf0d74dfb84c5e597034288aa5ddd9fce3c19d7d1",
-          "physical_value": 1.0
+          "stimulus_id": "base_03_v2_noisiness_high",
+          "audio": "stimuli/amb_1-v2/6db1de269b9edaeb999ec7a.wav",
+          "sha256": "6db1de269b9edaeb999ec7a44fa2f807fcc9761aa1cd2622945467bf46274525",
+          "physical_value": 0.1
         }
       ]
     },
@@ -112,22 +114,22 @@
       "parameter_definition": "Slow amplitude modulation frequency",
       "levels": [
         {
-          "stimulus_id": "base_01_v2_pulse_frequency_low",
-          "audio": "stimuli/resonant-v2/96eb2595f6ca7f8c7cd98334.wav",
-          "sha256": "96eb2595f6ca7f8c7cd98334b540eafbac0f696843a29dc45132df81f4dc29c3",
+          "stimulus_id": "base_03_v2_pulse_frequency_low",
+          "audio": "stimuli/amb_1-v2/386fdcb077cfcdcfa94420e.wav",
+          "sha256": "386fdcb077cfcdcfa94420e799b91106e729c605407bbe15d488a74e0ceec930",
           "physical_value": 0.5
         },
         {
-          "stimulus_id": "base_01_v2_reference",
-          "audio": "stimuli/resonant-v2/b5edfebcb7dc036b23c121e4.wav",
-          "sha256": "b5edfebcb7dc036b23c121e4ca6c4bfb2424986ed8c5e27864c75d03c66bd403",
-          "physical_value": 2.0
+          "stimulus_id": "base_03_v2_reference",
+          "audio": "stimuli/amb_1-v2/9d824f3e9bee2adf4e38d11.wav",
+          "sha256": "9d824f3e9bee2adf4e38d1162da06ce925206a65ad78faa0125f4d4376a08456",
+          "physical_value": 2
         },
         {
-          "stimulus_id": "base_01_v2_pulse_frequency_high",
-          "audio": "stimuli/resonant-v2/99ea8d5415e6527990e6ecb2.wav",
-          "sha256": "99ea8d5415e6527990e6ecb2ef2c45ce0d37c569c4c8ce79cdc65912fb7579e2",
-          "physical_value": 5.0
+          "stimulus_id": "base_03_v2_pulse_frequency_high",
+          "audio": "stimuli/amb_1-v2/ac5b9346324689c6f3ce524.wav",
+          "sha256": "ac5b9346324689c6f3ce524d5e82cdbe4e6aade02444b08977bbca24586ee348",
+          "physical_value": 5
         }
       ]
     }
@@ -137,11 +139,6 @@
       "audio": "stimuli/check-en-zira-1.wav",
       "answer": "river",
       "sha256": "6d2946dc4939d25815dfb47f0e800f0eb6c5b8ff4fb4048dbdf246185b795639"
-    },
-    {
-      "audio": "stimuli/check-en-zira-2.wav",
-      "answer": "garden",
-      "sha256": "f4fbc5c006a53d390b1aa994a92747dd668c41255c0ebda45eab275d33c3fbce"
     }
   ]
 }

@@ -123,7 +123,9 @@ def analyze(rows, include_reference=False, require_attention=True):
         pair_counts[pair_id] += 1
         state_counts.update(pair)
         checks = [r for r in records if r.get('kind') == 'attention']
-        attention_ok = len(checks)==2 and all(truth(r.get('trial_completed')) and truth(r.get('attention_pass')) for r in checks)
+        expected_spoken_checks = 1 if any(r.get('questionnaire_attention_expected') for r in records) else 2
+        attention_ok = len(checks) == expected_spoken_checks and all(
+            truth(r.get('trial_completed')) and truth(r.get('attention_pass')) for r in checks)
         reference_ok = {}
         trials_by_index = {int(r['trial_index']): r for r in records}
         for state in pair:
@@ -249,7 +251,7 @@ def analyze(rows, include_reference=False, require_attention=True):
                'Direction is descriptive: the sign of the high-versus-low response contrast.',
                'Two observations give no residual degrees of freedom for an individual fit.',
                'A zero physical endpoint supports direction and response contrast but has no log-log slope.',
-               'Default quality filters require both spoken checks. Earlier sessions with identical reference checks also require a rating of 100 for the relevant state.',
+               'Default quality filters require the scheduled spoken checks. Questionnaire attention responses are exported for review. Earlier sessions with identical reference checks also require a rating of 100 for the relevant state.',
                'Low-pitch repeats are reported separately and do not determine analysis eligibility.',
                'N uses complete, quality-eligible participant mappings; N_assigned and exclusions reported separately.',
                'Client playback starts and response times are descriptive, not proof of listening.'])

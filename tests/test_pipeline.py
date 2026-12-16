@@ -3,10 +3,12 @@ import csv
 import io
 import json
 import math
+import os
 import random
 import unittest
 from collections import Counter
 from design import load_manifest, schedule, N_ROUNDS, CSV_FIELDS, DIMENSIONS, ACOUSTICS, STATE_PAIRS
+from design import balanced_pairs
 from settings import SESSION_CONFIGS
 from mock_data import generate
 from analysis import analyze, fit, read_csv
@@ -21,12 +23,17 @@ class PipelineTests(unittest.TestCase):
         for pair in STATE_PAIRS:
             for i, order in enumerate((pair, pair[::-1])):
                 s=schedule(self.manifest,i,random.Random(i),cognitive_states=pair)
-                self.assertEqual(len(s),N_ROUNDS)
-                self.assertEqual(len(s),24)
+                self.assertEqual(len(s),25)
                 self.assertEqual({r['state_pair'] for r in s},{'__'.join(pair)})
                 estimates=[r for r in s if r['kind']=='estimate']
                 self.assertEqual([r['cognitive_state'] for r in estimates], [order[0]]*10 + [order[1]]*10)
-                self.assertEqual([r['block_order'] for r in s if r['kind']=='attention'],[4,8])
+                self.assertEqual([(r['block_order'], r['expected']) for r in s if r['kind']=='attention'], [(4, 'river')])
+                checks_500 = [r for r in s if r['kind'] == 'comparison_attention']
+                self.assertEqual([(r['state_order'], r['block_order'], r['comparison_attention_expected'])
+                                  for r in checks_500], [(1, 3, 500), (2, 8, 500)])
+                self.assertTrue(all(r['audio'] == r['reference_audio'] for r in checks_500))
+                self.assertEqual([(r['state_order'], r['block_order'], r['questionnaire_attention_expected'])
+                                  for r in s if r.get('questionnaire_attention_expected')], [(1, 5, 1), (2, 10, 1)])
                 checks = [r for r in s if r['kind']=='repeat']
                 self.assertEqual([r['cognitive_state'] for r in checks], list(order))
                 for check in checks:
@@ -35,7 +42,7 @@ class PipelineTests(unittest.TestCase):
                                      ('estimate', 'pitch', 0))
                     self.assertEqual((check['audio'], check['reference_audio'], check['cognitive_state']),
                                      (original['audio'], original['reference_audio'], original['cognitive_state']))
-                self.assertEqual([r['comparison_number'] for r in s if r['kind'] != 'attention'], list(range(1,23)))
+                self.assertEqual([r['comparison_number'] for r in s if r['kind'] != 'attention'], list(range(1,25)))
                 self.assertEqual(len({r['reference_audio'] for r in estimates}),1)
                 for state in pair:
                     for acoustic in ACOUSTICS:
@@ -53,6 +60,18 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(len({c['name'] for c in SESSION_CONFIGS}),16)
         self.assertEqual(set(Counter(state for pair in STATE_PAIRS for state in pair).values()), {5})
         with self.assertRaises(ValueError):schedule(self.manifest,0,cognitive_states=('stress','stress'))
+
+    def test_initial_study_pair(self):
+        config = SESSION_CONFIGS[0]
+        self.assertEqual(config['name'], 'mapping_balanced')
+        self.assertEqual(config['balanced_state_pairs'], os.environ.get('MAPPING_BALANCED_STATE_PAIRS', 'focus+stress'))
+        self.assertEqual(balanced_pairs('focus+stress'), (('focus', 'stress'),))
+        self.assertEqual(len(balanced_pairs('focus+workload,focus+relaxation,workload+relaxation')), 3)
+        with self.assertRaises(ValueError):
+            balanced_pairs('focus+stress,focus+workload')
+        for i, order in enumerate((('focus', 'stress'), ('stress', 'focus'))):
+            estimates = [trial for trial in schedule(self.manifest, i) if trial['kind'] == 'estimate']
+            self.assertEqual([trial['cognitive_state'] for trial in estimates], [order[0]] * 10 + [order[1]] * 10)
 
     def test_fixed_pair_simulation(self):
         rows=generate(self.manifest,5,noise=0,failure_rate=0,dropout_rate=0,cognitive_states=('stress','relaxation'))
@@ -109,6 +128,8 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(len(analyze(broken)['exclusions']),10)
         legacy = dict(self.manifest)
         legacy.pop('repeat_condition')
+        legacy.pop('comparison_attention_target')
+        legacy['attention_checks'] = [*self.manifest['attention_checks'], {'audio': 'garden.wav', 'answer': 'garden'}]
         broken = generate(legacy, 30, noise=0, failure_rate=0, dropout_rate=0)
         repeat=next(row for row in broken if row['kind']=='reference_check')
         repeat['magnitude_estimate']='90'
@@ -132,16 +153,21 @@ class PipelineTests(unittest.TestCase):
         records=generate(self.manifest,1,noise=0,failure_rate=0,dropout_rate=0)
         fields=['participant.code','session.code','session.manifest','session.manifest_hash']
         for i in range(1,N_ROUNDS+1):
-            fields.extend(f'mapping.{i}.player.{k}' for k in ['trial_json','magnitude_estimate','trial_completed','attention_pass'])
+            fields.extend(f'mapping.{i}.player.{k}' for k in ['trial_json','magnitude_estimate','trial_completed','attention_pass',
+                                                             'questionnaire_attention_answer'])
         row={'participant.code':'p','session.code':'s','session.manifest':json.dumps(self.manifest),'session.manifest_hash':records[0]['manifest_hash']}
         for i,r in enumerate(records,1):
             row[f'mapping.{i}.player.trial_json']=json.dumps(r)
-            for key in ['magnitude_estimate','trial_completed','attention_pass']:row[f'mapping.{i}.player.{key}']=r[key]
+            for key in ['magnitude_estimate','trial_completed','attention_pass','questionnaire_attention_answer']:
+                row[f'mapping.{i}.player.{key}']=r[key]
         f=io.StringIO();w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerow(row)
-        self.assertEqual(len(analyze(read_csv(f.getvalue()))['individual']),10)
+        parsed = read_csv(f.getvalue())
+        self.assertEqual(len(analyze(parsed)['individual']),10)
+        self.assertEqual([r['questionnaire_attention_answer'] for r in parsed if r.get('questionnaire_attention_expected')],
+                         ['1', '1'])
 
     def test_production_guard(self):
-        self.assertEqual(load_manifest(production=True)['base_id'], 'resonant_body_drone')
+        self.assertEqual(load_manifest(production=True)['base_id'], 'amb_1')
         with self.assertRaisesRegex(ValueError,'Collection blocked'):
             load_manifest('stimuli-resonant-demo.json', production=True)
 

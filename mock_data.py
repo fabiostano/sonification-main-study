@@ -4,7 +4,7 @@ import csv
 import math
 import random
 from pathlib import Path
-from design import CSV_FIELDS, DIMENSIONS, N_ROUNDS, STATE_PAIRS, canonical_pair, load_manifest, digest, schedule
+from design import CSV_FIELDS, DIMENSIONS, STATE_PAIRS, canonical_pair, comparison_count, load_manifest, digest, schedule
 
 
 def generate(manifest, n=120, seed=42, noise=.15, failure_rate=.08, dropout_rate=.08, cognitive_states=None):
@@ -14,8 +14,10 @@ def generate(manifest, n=120, seed=42, noise=.15, failure_rate=.08, dropout_rate
     for i in range(n):
         polarity=rng.choices([1,-1,0], [.68,.20,.12])[0]
         fail=rng.random()<failure_rate
-        drop=rng.randrange(2,N_ROUNDS+1) if rng.random()<dropout_rate else N_ROUNDS+1
+        dropout = rng.random() < dropout_rate
         pair = pairs[i % len(pairs)]
+        trial_count = comparison_count(manifest) + len(manifest['attention_checks'])
+        drop = rng.randrange(2, trial_count + 1) if dropout else trial_count + 1
         for t in schedule(manifest, i // len(pairs), rng, cognitive_states=pair):
             row=dict(t)
             row.pop('expected',None)
@@ -29,11 +31,16 @@ def generate(manifest, n=120, seed=42, noise=.15, failure_rate=.08, dropout_rate
             elif t['kind']=='reference_check' and row['trial_completed']:
                 row['magnitude_estimate'] = 80 if fail else 100
                 row['attention_pass'] = not fail
+            elif t['kind'] == 'comparison_attention' and row['trial_completed']:
+                row['magnitude_estimate'] = 100 if fail else t['comparison_attention_expected']
+                row['attention_pass'] = not fail
             elif row['trial_completed']:
                 # Deliberately includes opposite polarities and unstructured responses.
                 exponent=polarity*(.65 if t['dimension']=='workload' else .4)
                 physical_ratio = t['physical_value'] / t['reference_x'] if t['physical_value'] else .25
                 row['magnitude_estimate']=100*math.exp(exponent*math.log(physical_ratio)+rng.gauss(0,noise if polarity else .55))
+            if t.get('questionnaire_attention_expected') and row['trial_completed']:
+                row['questionnaire_attention_answer'] = 3 if fail else t['questionnaire_attention_expected']
             rows.append({key:row.get(key,'') for key in CSV_FIELDS})
     return rows
 

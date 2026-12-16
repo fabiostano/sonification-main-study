@@ -9,8 +9,8 @@ from otree.api import *
 from otree.database import db
 from sqlalchemy import func
 from onboarding import eligible
-from design import N_ROUNDS, N_COMPARISONS, DIMENSIONS, CSV_FIELDS, canonical_pair, load_manifest, digest, schedule
-from design import STATE_DIFFERENTIALS, STATE_FEEDBACK_FIELDS, balanced_pairs, state_key
+from design import N_ROUNDS, DIMENSIONS, CSV_FIELDS, canonical_pair, comparison_count, load_manifest, digest, schedule
+from design import STATE_DIFFERENTIALS, STATE_FEEDBACK_FIELDS, STATE_RATING_FIELDS, balanced_pairs, state_key
 
 
 class C(BaseConstants):
@@ -43,7 +43,15 @@ class Player(BasePlayer):
     reference_listen_time_s = models.FloatField(blank=True, min=0)
     comparison_listen_time_s = models.FloatField(blank=True, min=0)
     state_clarity = state_rating()
-    state_sound_description = models.LongStringField(blank=True)
+    bodily_salience = state_rating()
+    mental_salience = state_rating()
+    valence = state_rating()
+    controllability = state_rating()
+    arousal = state_rating()
+    desired_intensity = state_rating()
+    usefulness = state_rating()
+    questionnaire_attention_answer = state_rating()
+    state_sound_description = models.LongStringField(blank=True)  # Retained for earlier sessions and exports.
     state_valence = state_rating()
     state_activation = state_rating()
     state_desirability = state_rating()
@@ -80,7 +88,8 @@ def creating_session(subsession):
             p.participant.schedule = [] if balanced else make_schedule(session, pair, p.participant.id_in_session - 1 + offset)
     if not balanced:
         for p in subsession.get_players():
-            p.trial_json = json.dumps(p.participant.schedule[subsession.round_number - 1])
+            if subsession.round_number <= len(p.participant.schedule):
+                p.trial_json = json.dumps(p.participant.schedule[subsession.round_number - 1])
 
 
 def make_schedule(session, pair, order_index):
@@ -112,7 +121,8 @@ def assign_balanced_order(player):
     trials = make_schedule(session, pair, int(order != pair))
     participant.schedule = trials
     for mapping_player in Player.objects_filter(participant=participant).all():
-        mapping_player.trial_json = json.dumps(trials[mapping_player.round_number - 1])
+        if mapping_player.round_number <= len(trials):
+            mapping_player.trial_json = json.dumps(trials[mapping_player.round_number - 1])
     participant.assigned_state_order = list(order)
 
 
@@ -133,17 +143,19 @@ def vars_for_admin_report(subsession):
 
 
 def trial(player):
-    return json.loads(player.trial_json)
+    return json.loads(player.field_maybe_none('trial_json') or '{}')
 
 
 def context(player):
     t = trial(player)
     label = DIMENSIONS[state_key(t['dimension'])][0]
-    return dict(t=t, label=label, tutorial=False, progress=round(100*(player.round_number-1)/N_ROUNDS),
+    return dict(t=t, label=label, tutorial=False,
+                progress=round(100*(player.round_number-1)/len(player.participant.schedule)),
                 audio_a=t.get('reference_audio'), audio_b=t['audio'],
                 playback_key=f'{player.participant.code}-{player.round_number}',
                 playback_instruction='Play both sounds before entering your estimate.',
-                n_comparisons=N_COMPARISONS)
+                comparison_attention=t['kind'] == 'comparison_attention',
+                n_comparisons=comparison_count(player.session.manifest))
 
 
 class Estimate(Page):
@@ -154,7 +166,8 @@ class Estimate(Page):
 
     @staticmethod
     def is_displayed(player):
-        return eligible(player) and trial(player)['kind'] in ('estimate', 'reference_check', 'repeat')
+        return eligible(player) and trial(player).get('kind') in (
+            'estimate', 'reference_check', 'repeat', 'comparison_attention')
 
     @staticmethod
     def error_message(player, values):
@@ -166,6 +179,8 @@ class Estimate(Page):
         t = trial(player)
         if t['kind'] == 'reference_check':
             player.attention_pass = player.magnitude_estimate == t['expected']
+        elif t['kind'] == 'comparison_attention':
+            player.attention_pass = player.magnitude_estimate == t['comparison_attention_expected']
         player.trial_completed = True
 
 
@@ -176,7 +191,7 @@ class Attention(Page):
 
     @staticmethod
     def is_displayed(player):
-        return eligible(player) and trial(player)['kind'] == 'attention'
+        return eligible(player) and trial(player).get('kind') == 'attention'
 
     @staticmethod
     def before_next_page(player, timeout_happened):
@@ -186,19 +201,27 @@ class Attention(Page):
 
 class StateFeedback(Page):
     form_model = 'player'
-    form_fields = STATE_FEEDBACK_FIELDS
+
+    @staticmethod
+    def get_form_fields(player):
+        if trial(player).get('questionnaire_attention_expected') is not None:
+            return [*STATE_RATING_FIELDS, 'questionnaire_attention_answer']
+        return STATE_RATING_FIELDS
 
     @staticmethod
     def is_displayed(player):
         if not eligible(player):
             return False
         schedule = player.participant.schedule
+        if player.round_number > len(schedule):
+            return False
         return (player.round_number == len(schedule) or
                 trial(player)['state_order'] != schedule[player.round_number]['state_order'])
 
     @staticmethod
     def vars_for_template(player):
         return dict(state_label=DIMENSIONS[state_key(trial(player)['dimension'])][0],
+                    questionnaire_attention_expected=trial(player).get('questionnaire_attention_expected'),
                     differentials=[dict(field=field, label=label, low=low, high=high)
                                    for field, label, low, high in STATE_DIFFERENTIALS])
 

@@ -4,9 +4,13 @@
 <p class="eyebrow">State {{ t.state_order }} of 2 · Comparison {{ t.comparison_number }} of {{ n_comparisons }}</p>
 <progress max="100" value="{{ progress }}" aria-label="Study progress"></progress>
 <div class="comparison-prompt">
+  {{ if comparison_attention }}
+  <p>This is an attention check. Please play both sounds and enter {{ t.comparison_attention_expected }}.</p>
+  {{ else }}
   <p>In your opinion, what amount of <strong>{{ label }}</strong> does the Comparison represent?</p>
   <p>Use proportions relative to 100.</p>
   <p>There are no right or wrong answers. Give your own impression.</p>
+  {{ endif }}
 </div>
 {{ with estimate_field = 'magnitude_estimate' }}{{ with reference_magnitude = 100 }}{{ with estimate_dimension = label }}
 {{ include 'global/AudioPair.html' }}

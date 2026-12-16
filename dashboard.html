@@ -5,7 +5,7 @@
 </style>
 <header><div class="eyebrow">Cognitive sonification / research workspace</div><h1>Mapping observatory</h1><p>Inspect interpretability, polarity and scaling from a day’s oTree export. Keep individual differences visible before choosing a data-to-sound mapping.</p></header>
 <main>
-<section class="panel"><h2>Study design</h2><p>Each participant receives one of 15 cognitive-state pairs. They make 20 endpoint estimates, two reference-repeat judgments and two spoken checks.</p></section>
+<section class="panel"><h2>Study design</h2><p>Each participant makes 20 endpoint estimates and two low-pitch repeat judgments. The current protocol uses one spoken check, one comparison attention check per state, and one attention item in each post-state questionnaire.</p></section>
 <section class="panel"><div class="controls"><label>oTree CSV <input id="file" type="file" accept=".csv,text/csv"></label><label><input id="reference" type="checkbox"> Include assigned reference (sensitivity analysis)</label><label><input id="attention" type="checkbox"> Ignore attention checks (exploratory)</label><button id="run">Analyze export</button></div><p><small>Recommended: mapping custom export. Also accepts supported standard app/combined exports. Files stay on this computer; nothing is uploaded to an external service.</small></p><p id="error" role="alert"></p></section>
 <div id="results" hidden><p id="type" class="warning"></p><div id="stats" class="stats panel"></div>
 <section class="panel"><h2>Treatment coverage</h2><div class="grid"><div class="scroll"><table id="pairs"></table></div><div class="scroll"><table id="states"></table></div></div></section>
