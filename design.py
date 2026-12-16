@@ -12,7 +12,7 @@ DIMENSIONS = {
     'workload': ('Mental Workload', "Mental workload refers to the extent to which a person's mental resources are occupied by their current activity. High mental workload means that the activity places considerable demands on their cognitive resources."),
     'mental_fatigue': ('Mental Fatigue', 'Mental fatigue is the feeling of mental tiredness that can build up after sustained mental effort. Higher values mean greater mental fatigue.'),
     'relaxation': ('Relaxation', 'Relaxation refers to the extent to which a person feels mentally calm and at ease. High relaxation means that a person experiences little mental tension or agitation.'),
-    'stress': ('Stress', 'The degree to which you feel that the demands of your work strain your ability to cope. Higher values indicate greater stress.'),
+    'stress': ('Stress', 'Stress is the feeling that the demands of your work strain your ability to cope. Higher values indicate greater stress.'),
     'drowsiness': ('Drowsiness', 'Drowsiness means feeling sleepy and having difficulty staying awake.'),
 }
 ACOUSTICS = ['pitch', 'brightness', 'roughness', 'noisiness', 'pulse_frequency']
