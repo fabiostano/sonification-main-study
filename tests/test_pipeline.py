@@ -55,9 +55,9 @@ class PipelineTests(unittest.TestCase):
 
     def test_cohort_configuration_order(self):
         self.assertEqual(list(DIMENSIONS),['focus','workload','mental_fatigue','relaxation','stress','drowsiness'])
-        self.assertEqual(len(SESSION_CONFIGS),16)
+        self.assertEqual(len(SESSION_CONFIGS),17)
         self.assertEqual([tuple(c['cognitive_states']) for c in SESSION_CONFIGS if not c.get('balanced')],list(STATE_PAIRS))
-        self.assertEqual(len({c['name'] for c in SESSION_CONFIGS}),16)
+        self.assertEqual(len({c['name'] for c in SESSION_CONFIGS}),17)
         self.assertEqual(set(Counter(state for pair in STATE_PAIRS for state in pair).values()), {5})
         with self.assertRaises(ValueError):schedule(self.manifest,0,cognitive_states=('stress','stress'))
 
@@ -68,10 +68,17 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(balanced_pairs('focus+stress'), (('focus', 'stress'),))
         self.assertEqual(len(balanced_pairs('focus+workload,focus+relaxation,workload+relaxation')), 3)
         with self.assertRaises(ValueError):
-            balanced_pairs('focus+stress,focus+workload')
+            balanced_pairs('focus+stress,stress+focus')
         for i, order in enumerate((('focus', 'stress'), ('stress', 'focus'))):
             estimates = [trial for trial in schedule(self.manifest, i) if trial['kind'] == 'estimate']
             self.assertEqual([trial['cognitive_state'] for trial in estimates], [order[0]] * 10 + [order[1]] * 10)
+
+    def test_relaxation_study_pairs(self):
+        config = next(c for c in SESSION_CONFIGS if c['name'] == 'mapping_balanced_relaxation')
+        self.assertTrue(config['balanced'])
+        self.assertEqual(balanced_pairs(config['balanced_state_pairs']),
+                         (('focus', 'relaxation'), ('relaxation', 'stress')))
+        self.assertEqual(config['num_demo_participants'], 4)
 
     def test_fixed_pair_simulation(self):
         rows=generate(self.manifest,5,noise=0,failure_rate=0,dropout_rate=0,cognitive_states=('stress','relaxation'))

@@ -12,7 +12,9 @@ Each participant makes 20 endpoint estimates (two states × five dimensions × t
 
 ## Local demo
 
-For initial recruitment, select **Balanced study**. It defaults to `focus+stress` and assigns whichever presentation order has fewer participants after each participant passes the headphone check, with random tie-breaking. The standard export records the assignment in `participant.assigned_state_order`. To use different pairs, set `balanced_state_pairs` when creating the session or set `MAPPING_BALANCED_STATE_PAIRS` on the host. Enter one pair or three distinct comma-separated pairs using `+` between the keys `focus`, `workload`, `mental_fatigue`, `relaxation`, `stress`, and `drowsiness`.
+For Focus and Stress, select **Balanced study**. For the Relaxation recruitment round, select **Balanced study (Relaxation)**. It assigns Focus + Relaxation and Stress + Relaxation in both orders. After each participant passes the headphone check, oTree assigns them to a combination with the fewest assignments in that session and breaks ties randomly. The standard export records the order in `participant.assigned_state_order`. The admin report shows assigned and completed counts per order.
+
+To configure other combinations, set `balanced_state_pairs` when creating the session. Enter one to three distinct comma-separated pairs using `+` between the keys `focus`, `workload`, `mental_fatigue`, `relaxation`, `stress`, and `drowsiness`. `MAPPING_BALANCED_STATE_PAIRS` overrides the host default for **Balanced study**.
 
 From `main-study`, using its Python environment:
 
@@ -22,7 +24,7 @@ Remove-Item Env:MAPPING_DEMO_MANIFEST -ErrorAction SilentlyContinue
 & .\.venv\Scripts\python.exe -c 'from otree.main import execute_from_command_line; execute_from_command_line()' devserver_inner 8001
 ```
 
-Open http://127.0.0.1:8001 and choose **Balanced study** for the initial pair. The fixed-pair configurations are also available in demo and collection. Create new sessions for this revision and keep older-design exports separate. The Python entry point avoids relying on the Windows `otree.exe` wrapper.
+Open http://127.0.0.1:8001 and choose the balanced configuration for the recruitment round. The fixed-pair configurations are also available in demo and collection. Create new sessions for this revision and keep older-design exports separate. The Python entry point avoids relying on the Windows `otree.exe` wrapper.
 
 The default catalog uses the 11 `amb_1` WAVs from the V2 pre-test, including the half-strength brightness tilt on added noise. The pitch parameter records the frequency multiplier applied to the original recording. To use the historical Resonant Body demo, run `prepare_resonant_demo.py PATH_TO_ENDPOINT_CSV` to recreate its catalog and audio, then set `MAPPING_DEMO_MANIFEST` to `stimuli-resonant-demo.json` in demo mode.
 

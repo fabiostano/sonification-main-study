@@ -3,11 +3,14 @@ from design import DIMENSIONS, INITIAL_STATE_PAIR, STATE_PAIRS
 
 DEMO_AUDIO = environ.get('MAPPING_DEMO_AUDIO') == '1'
 
-SESSION_CONFIGS = [dict(
-    name='mapping_balanced', display_name='Balanced study',
-    num_demo_participants=6, app_sequence=['onboarding', 'mapping', 'debrief'], demo=DEMO_AUDIO,
-    balanced=True, balanced_state_pairs=environ.get('MAPPING_BALANCED_STATE_PAIRS', '+'.join(INITIAL_STATE_PAIR)),
-)] + [
+SESSION_CONFIGS = [
+    dict(name='mapping_balanced', display_name='Balanced study',
+         num_demo_participants=6, app_sequence=['onboarding', 'mapping', 'debrief'], demo=DEMO_AUDIO,
+         balanced=True, balanced_state_pairs=environ.get('MAPPING_BALANCED_STATE_PAIRS', '+'.join(INITIAL_STATE_PAIR))),
+    dict(name='mapping_balanced_relaxation', display_name='Balanced study (Relaxation)',
+         num_demo_participants=4, app_sequence=['onboarding', 'mapping', 'debrief'], demo=DEMO_AUDIO,
+         balanced=True, balanced_state_pairs='focus+relaxation,stress+relaxation'),
+] + [
     dict(name=f'mapping_{first}__{second}',
          display_name=f'{order:02}. {DIMENSIONS[first][0]} + {DIMENSIONS[second][0]}',
          num_demo_participants=2,

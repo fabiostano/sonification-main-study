@@ -49,11 +49,11 @@ def canonical_pair(states):
 def balanced_pairs(value):
     try:
         pairs = tuple(canonical_pair([key.strip() for key in item.split('+')]) for item in value.split(','))
-        if len(pairs) in (1, 3) and len(set(pairs)) == len(pairs):
+        if 1 <= len(pairs) <= 3 and len(set(pairs)) == len(pairs):
             return pairs
     except ValueError:
         pass
-    raise ValueError('Enter one pair or three distinct comma-separated pairs in balanced_state_pairs. '
+    raise ValueError('Enter one to three distinct comma-separated pairs in balanced_state_pairs. '
                      'Use + between the two state keys in each pair.')
 
 
